@@ -13,7 +13,7 @@
         "Id": "mahistats.MahiMahi99",
         "License": "GPL-3.0-or-later",
         "Name": "MahiStats",
-        "Version": "1.0.0",
+        "Version": "1.1.0",
         "Website": "https://github.com/k4hi99/mahimahi-plasmoids"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
