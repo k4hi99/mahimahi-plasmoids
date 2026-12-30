@@ -14,6 +14,7 @@ Your cheat sheets one click away from the panel: HTML, CSS, JavaScript, Bootstra
   echo 'QML_XHR_ALLOW_FILE_READ=1' > ~/.config/environment.d/cheaty.conf
   ```
 - Add your own sheet: a folder in `contents/refdocs/<Name>/` with a `sheet.json` (and an `icon.svg`), then **Recharger** or middle-click the icon.
+- The popup stays open when you click elsewhere; click the icon again to close it. **Désépingler** (unpin) makes it close by itself.
 
 ## Settings
 

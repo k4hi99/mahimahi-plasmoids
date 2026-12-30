@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
+import "Contraste.js" as Contraste
 
 ColumnLayout {
     id: gauge
@@ -28,8 +29,8 @@ ColumnLayout {
             antialiasing: true
 
             property real ratio: Math.max(0, Math.min(1, gauge.value / gauge.maximum))
-            property color arcColor: gauge.alert ? root.accentColor : root.primaryColor
-            property color trackColor: root.tertiaryColor
+            property color arcColor: Contraste.lisible(gauge.alert ? root.accentColor : root.primaryColor, root.bgColor)
+            property color trackColor: Contraste.piste(root.tertiaryColor, root.bgColor, arcColor)
 
             onRatioChanged: requestPaint()
             onArcColorChanged: requestPaint()
@@ -67,7 +68,7 @@ ColumnLayout {
             text: gauge.valueText
             font.pixelSize: root.titleFontSize
             font.bold: true
-            color: gauge.alert ? root.accentColor : root.textColor
+            color: Contraste.lisible(gauge.alert ? root.accentColor : root.textColor, root.bgColor)
         }
 
         PlasmaComponents.Label {
@@ -75,7 +76,7 @@ ColumnLayout {
             anchors.bottom: parent.bottom
             text: gauge.label
             font.pixelSize: root.smallFontSize
-            color: root.secTextColor
+            color: Contraste.lisible(root.secTextColor, root.bgColor)
         }
     }
 
@@ -83,7 +84,7 @@ ColumnLayout {
         visible: gauge.detail !== ""
         text: gauge.detail
         font.pixelSize: root.smallFontSize
-        color: root.secTextColor
+        color: Contraste.lisible(root.secTextColor, root.bgColor)
         horizontalAlignment: Text.AlignHCenter
         Layout.alignment: Qt.AlignHCenter
     }

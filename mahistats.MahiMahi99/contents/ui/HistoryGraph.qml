@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
+import "Contraste.js" as Contraste
 
 ColumnLayout {
     id: graph
@@ -22,21 +23,22 @@ ColumnLayout {
         PlasmaComponents.Label {
             text: graph.label
             font.pixelSize: root.textFontSize
-            color: root.textColor
+            color: Contraste.lisible(root.textColor, root.bgColor)
         }
         Item { Layout.fillWidth: true }
         PlasmaComponents.Label {
             text: graph.valueText
             font.pixelSize: root.textFontSize
             font.bold: true
-            color: graph.alert ? root.accentColor : root.textColor
+            color: Contraste.lisible(graph.alert ? root.accentColor : root.textColor, root.bgColor)
         }
     }
 
     Rectangle {
+        id: graphBackground
         Layout.fillWidth: true
         Layout.preferredHeight: root.graphHeight
-        color: Qt.rgba(root.tertiaryColor.r, root.tertiaryColor.g, root.tertiaryColor.b, 0.35)
+        color: Contraste.melanger(root.bgColor, root.tertiaryColor, 0.35)
         radius: Math.max(0, root.borderRadius - 2)
 
         Canvas {
@@ -45,8 +47,8 @@ ColumnLayout {
             anchors.margins: 4
             antialiasing: true
 
-            property color lineColor: root.primaryColor
-            property color thresholdColor: root.accentColor
+            property color lineColor: Contraste.lisible(root.primaryColor, graphBackground.color, Contraste.ICONE)
+            property color thresholdColor: Contraste.lisible(root.accentColor, graphBackground.color, Contraste.ICONE)
 
             onLineColorChanged: requestPaint()
             onThresholdColorChanged: requestPaint()
@@ -73,7 +75,7 @@ ColumnLayout {
                 ctx.reset()
 
                 if (graph.threshold >= 0) {
-                    ctx.strokeStyle = rgba(thresholdColor, 0.7)
+                    ctx.strokeStyle = String(thresholdColor)
                     ctx.lineWidth = 1
                     ctx.beginPath()
                     ctx.moveTo(0, yFor(graph.threshold))

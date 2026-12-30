@@ -5,6 +5,7 @@ import QtQuick.Effects
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 // Mode compact : barre de recherche, résultats dans une liste déroulante
 Item {
@@ -58,7 +59,7 @@ Item {
                         text: "MahiFind"
                         font.pixelSize: root.titleFontSize - 4
                         font.bold: true
-                        color: root.textColor
+                        color: Contraste.lisible(root.textColor, Qt.darker(root.bgColor, 1.1))
                         Layout.fillWidth: true
                     }
                     
@@ -72,7 +73,7 @@ Item {
                             id: statusLabel
                             anchors.centerIn: parent
                             text: root.isScanning ? "⏳ " + root.foldersCount : "✅ " + root.foldersCount
-                            color: root.badgeTextColor
+                            color: Contraste.surAplat(root.badgeTextColor, parent.color, [root.textColor, root.bgColor])
                             font.bold: true
                             font.pixelSize: root.badgeFontSize - 1
                         }
@@ -83,14 +84,14 @@ Item {
                         Layout.preferredWidth: 32
                         Layout.preferredHeight: 32
                         radius: 16
-                        color: refreshMouse.containsMouse ? Qt.lighter(root.primaryColor, 1.2) : root.primaryColor
+                        color: refreshMouse.containsMouse ? Contraste.survol(root.primaryColor, Contraste.surAplat(root.badgeTextColor, root.primaryColor, [root.textColor, root.bgColor], Contraste.ICONE), 1.2) : root.primaryColor
                         
                         Kirigami.Icon {
                             anchors.centerIn: parent
                             source: "view-refresh"
                             width: 18
                             height: 18
-                            color: root.badgeTextColor
+                            color: Contraste.surAplat(root.badgeTextColor, root.primaryColor, [root.textColor, root.bgColor], Contraste.ICONE)
                         }
                         
                         MouseArea {
@@ -127,7 +128,7 @@ Item {
                         source: "search"
                         Layout.preferredWidth: 20
                         Layout.preferredHeight: 20
-                        color: root.secTextColor
+                        color: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.1), Contraste.ICONE)
                     }
                     
                     QQC2.TextField {
@@ -139,8 +140,8 @@ Item {
                             color: "transparent"
                         }
                         
-                        color: root.textColor
-                        placeholderTextColor: root.secTextColor
+                        color: Contraste.lisible(root.textColor, Qt.darker(root.bgColor, 1.1))
+                        placeholderTextColor: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.1))
                         
                         Keys.onPressed: (event) => {
                             if (event.key === Qt.Key_Escape) {
@@ -183,12 +184,12 @@ Rectangle {
     Layout.preferredWidth: 24
     Layout.preferredHeight: 24
     radius: 12
-    color: clearMouse.containsMouse ? Qt.lighter(root.accentColor, 1.3) : root.accentColor
+    color: clearMouse.containsMouse ? Contraste.survol(root.accentColor, Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor]), 1.3) : root.accentColor
     
     QQC2.Label {
         anchors.centerIn: parent
         text: "×"
-        color: root.badgeTextColor
+        color: Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
         font.bold: true
         font.pixelSize: root.badgeFontSize
     }
@@ -289,7 +290,7 @@ Rectangle {
                                     text: model.name
                                     font.bold: true
                                     font.pixelSize: root.textFontSize - 1
-                                    color: root.textColor
+                                    color: Contraste.lisible(root.textColor, itemMouse.containsMouse ? root.secondaryColor : root.bgColor)
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
@@ -297,7 +298,7 @@ Rectangle {
                                 QQC2.Label {
                                     text: model.path
                                     font.pixelSize: root.smallFontSize - 1
-                                    color: root.secTextColor
+                                    color: Contraste.lisible(root.secTextColor, itemMouse.containsMouse ? root.secondaryColor : root.bgColor)
                                     elide: Text.ElideMiddle
                                     Layout.fillWidth: true
                                 }
@@ -313,7 +314,7 @@ Rectangle {
                                 QQC2.Label {
                                     anchors.centerIn: parent
                                     text: "↗"
-                                    color: root.bgColor
+                                    color: Contraste.surAplat(root.bgColor, parent.color, [root.textColor, root.badgeTextColor])
                                     font.bold: true
                                     font.pixelSize: root.badgeFontSize
                                 }
@@ -348,13 +349,13 @@ Rectangle {
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
                     Layout.alignment: Qt.AlignHCenter
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, root.bgColor, Contraste.ICONE)
                 }
                 
                 QQC2.Label {
                     text: "Aucun résultat"
                     font.pixelSize: root.textFontSize
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, root.bgColor)
                     Layout.alignment: Qt.AlignHCenter
                 }
             }

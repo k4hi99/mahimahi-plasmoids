@@ -95,9 +95,6 @@ These plasmoids were imagined, designed and tested by me, and developed with the
 The ideas, the design, the choices and the testing are mine; Claude wrote a large part of the code
 under my direction.
 
-The repository's [CLAUDE.md](CLAUDE.md) shows how we worked together: it is the specification Claude Code reads
-before every change (color and size standards, conventions, new-plasmoid checklist).
-
 ## Credits
 
 **Cheaty** is a KDE Plasma 6 adaptation of the Cinnamon applet

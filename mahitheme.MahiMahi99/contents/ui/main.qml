@@ -7,6 +7,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 PlasmoidItem {
     id: root
@@ -176,14 +177,14 @@ PlasmoidItem {
                     text: "🎨 MahiTheme"
                     font.pixelSize: root.titleFontSize
                     font.bold: true
-                    color: root.primaryColor
+                    color: Contraste.lisible(root.primaryColor, root.bgColor)
                     Layout.fillWidth: true
                 }
 
                 PlasmaComponents.Label {
                     text: root.applying ? "Application…" : root.currentTheme
                     font.pixelSize: root.smallFontSize
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, root.bgColor)
                 }
             }
 
@@ -219,7 +220,7 @@ PlasmoidItem {
                             anchors.fill: parent
                             radius: root.borderRadius
                             color: themeCard.isCurrent ? root.accentColor
-                                 : themeCard.containsMouse ? Qt.lighter(root.secondaryColor, 1.2)
+                                 : themeCard.containsMouse ? Contraste.survol(root.secondaryColor, Contraste.lisible(root.textColor, root.secondaryColor), 1.2)
                                  : root.secondaryColor
                         }
 
@@ -233,7 +234,8 @@ PlasmoidItem {
                                 text: modelData.name
                                 font.pixelSize: root.textFontSize
                                 font.bold: themeCard.isCurrent
-                                color: themeCard.isCurrent ? root.badgeTextColor : root.textColor
+                                color: themeCard.isCurrent ? Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
+                                     : Contraste.lisible(root.textColor, root.secondaryColor)
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -265,7 +267,7 @@ PlasmoidItem {
                     text: "🖼️ Fond d'écran"
                     font.pixelSize: root.textFontSize
                     font.bold: true
-                    color: root.primaryColor
+                    color: Contraste.lisible(root.primaryColor, root.bgColor)
                     Layout.fillWidth: true
                 }
 
@@ -273,7 +275,7 @@ PlasmoidItem {
                     text: root.rotationEnabled && root.nextWallpaper
                           ? "prochain : " + root.nextWallpaper : ""
                     font.pixelSize: root.smallFontSize
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, root.bgColor)
                 }
             }
 
@@ -286,7 +288,7 @@ PlasmoidItem {
                 PlasmaComponents.Label {
                     text: "Rotation"
                     font.pixelSize: root.textFontSize
-                    color: root.textColor
+                    color: Contraste.lisible(root.textColor, root.bgColor)
                 }
 
                 RowLayout {
@@ -306,14 +308,14 @@ PlasmoidItem {
                     PlasmaComponents.Label {
                         text: root.rotationEnabled ? "activée" : "désactivée"
                         font.pixelSize: root.textFontSize
-                        color: root.secTextColor
+                        color: Contraste.lisible(root.secTextColor, root.bgColor)
                     }
                 }
 
                 PlasmaComponents.Label {
                     text: "Fréquence"
                     font.pixelSize: root.textFontSize
-                    color: root.textColor
+                    color: Contraste.lisible(root.textColor, root.bgColor)
                     opacity: root.rotationEnabled ? 1 : 0.5
                 }
 
@@ -340,7 +342,7 @@ PlasmoidItem {
                                 anchors.fill: parent
                                 radius: root.borderRadius
                                 color: presetButton.isCurrent ? root.accentColor
-                                     : presetButton.containsMouse ? Qt.lighter(root.secondaryColor, 1.2)
+                                     : presetButton.containsMouse ? Contraste.survol(root.secondaryColor, Contraste.lisible(root.textColor, root.secondaryColor), 1.2)
                                      : root.secondaryColor
                             }
 
@@ -349,7 +351,8 @@ PlasmoidItem {
                                 text: modelData
                                 font.pixelSize: root.textFontSize
                                 font.bold: presetButton.isCurrent
-                                color: presetButton.isCurrent ? root.badgeTextColor : root.textColor
+                                color: presetButton.isCurrent ? Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
+                                     : Contraste.lisible(root.textColor, root.secondaryColor)
                             }
                         }
                     }
@@ -395,7 +398,7 @@ PlasmoidItem {
                 Rectangle {
                     anchors.fill: parent
                     radius: root.borderRadius
-                    color: nextWallpaperButton.containsMouse ? Qt.lighter(root.accentColor, 1.15)
+                    color: nextWallpaperButton.containsMouse ? Contraste.survol(root.accentColor, nextWallpaperLabel.color, 1.15)
                                                              : root.accentColor
                     opacity: nextWallpaperButton.enabled ? 1 : 0.5
                 }
@@ -405,7 +408,7 @@ PlasmoidItem {
                     anchors.centerIn: parent
                     text: "⏭ Fond suivant"
                     font.pixelSize: root.textFontSize
-                    color: root.badgeTextColor
+                    color: Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
                 }
             }
 
@@ -413,7 +416,7 @@ PlasmoidItem {
                 text: root.errorMessage
                 visible: root.errorMessage !== ""
                 font.pixelSize: root.smallFontSize
-                color: root.textColor
+                color: Contraste.lisible(root.textColor, root.bgColor)
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -424,8 +427,7 @@ PlasmoidItem {
             PlasmaComponents.Label {
                 text: "Clic du milieu sur l'icône : thème suivant"
                 font.pixelSize: root.smallFontSize
-                color: root.secTextColor
-                opacity: 0.7
+                color: Contraste.lisible(root.secTextColor, root.bgColor)
                 Layout.alignment: Qt.AlignHCenter
             }
         }

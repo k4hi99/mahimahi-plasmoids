@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 PlasmoidItem {
     id: root
@@ -194,7 +195,7 @@ PlasmoidItem {
                             source: {
                                 if (!weatherData) return ""
                                 var svg = getWeatherIconSvg(weatherData.weather[0].icon)
-                                return "data:image/svg+xml;utf8," + svg.replace(/currentColor/g, root.primaryColor)
+                                return "data:image/svg+xml;utf8," + svg.replace(/currentColor/g, String(Contraste.lisible(root.primaryColor, root.bgColor, Contraste.ICONE)))
                             }
                         }
                     }
@@ -214,14 +215,14 @@ PlasmoidItem {
                         text: weatherData ? Math.round(weatherData.main.temp) : "--"
                         font.pixelSize: root.compactTempSize
                         font.bold: true
-                        color: root.textColor
+                        color: Contraste.lisible(root.textColor, root.bgColor)
                     }
                     
                     Text {
                         text: "°"
                         font.pixelSize: root.compactTempSize
                         font.bold: true
-                        color: root.unitIndicatorColor
+                        color: Contraste.lisible(root.unitIndicatorColor, root.bgColor)
                     }
                 }
                 
@@ -246,7 +247,7 @@ PlasmoidItem {
                 Text {
                     text: city
                     font.pixelSize: root.compactCitySize
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, root.bgColor)
                     Layout.alignment: Qt.AlignVCenter
                 }
                 

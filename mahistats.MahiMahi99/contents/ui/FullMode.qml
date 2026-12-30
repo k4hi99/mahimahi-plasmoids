@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
+import "Contraste.js" as Contraste
 
 Item {
     Layout.preferredWidth: content.implicitWidth + 40
@@ -31,7 +32,7 @@ Item {
             text: "MahiStats"
             font.pixelSize: root.titleFontSize
             font.bold: true
-            color: root.primaryColor
+            color: Contraste.lisible(root.primaryColor, root.bgColor)
         }
 
         // ========== JAUGES OU BARRES ==========
@@ -51,7 +52,7 @@ Item {
                 text: "📈 Historique (5 min)"
                 font.pixelSize: root.textFontSize
                 font.bold: true
-                color: root.primaryColor
+                color: Contraste.lisible(root.primaryColor, root.bgColor)
             }
 
             HistoryGraph {

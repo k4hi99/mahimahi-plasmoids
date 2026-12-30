@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 ColumnLayout {
     id: bars
@@ -66,7 +67,7 @@ ColumnLayout {
         property string detail: ""
         property bool alert: false
 
-        readonly property color fillColor: alert ? root.accentColor : root.primaryColor
+        readonly property color fillColor: Contraste.lisible(alert ? root.accentColor : root.primaryColor, root.bgColor)
 
         Layout.fillWidth: true
         spacing: 2
@@ -87,7 +88,7 @@ ColumnLayout {
                 id: labelItem
                 text: barRow.label
                 font.pixelSize: root.textFontSize
-                color: root.textColor
+                color: Contraste.lisible(root.textColor, root.bgColor)
                 Layout.preferredWidth: labelMetrics.advanceWidth
             }
 
@@ -96,7 +97,7 @@ ColumnLayout {
                 Layout.preferredWidth: 180
                 Layout.preferredHeight: root.barHeight
                 radius: height / 2
-                color: root.tertiaryColor
+                color: Contraste.piste(root.tertiaryColor, root.bgColor, barRow.fillColor)
 
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(1, barRow.value / 100))
@@ -110,7 +111,7 @@ ColumnLayout {
                 text: barRow.valueText
                 font.pixelSize: root.textFontSize
                 font.bold: true
-                color: barRow.alert ? root.accentColor : root.textColor
+                color: Contraste.lisible(barRow.alert ? root.accentColor : root.textColor, root.bgColor)
                 horizontalAlignment: Text.AlignRight
                 Layout.preferredWidth: valueMetrics.advanceWidth
             }
@@ -121,7 +122,7 @@ ColumnLayout {
             visible: barRow.detail !== ""
             text: barRow.detail
             font.pixelSize: root.smallFontSize
-            color: root.secTextColor
+            color: Contraste.lisible(root.secTextColor, root.bgColor)
             Layout.leftMargin: bars.iconSize + labelMetrics.advanceWidth + 16
         }
     }

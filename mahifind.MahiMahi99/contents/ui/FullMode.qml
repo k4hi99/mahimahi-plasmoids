@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 // Mode complet : barre de recherche et liste des résultats intégrée
 Rectangle {
@@ -50,7 +51,7 @@ Rectangle {
                     text: "MahiFind"
                     font.pixelSize: root.titleFontSize
                     font.bold: true
-                    color: root.textColor
+                    color: Contraste.lisible(root.textColor, Qt.darker(root.bgColor, 1.1))
                     Layout.fillWidth: true
                 }
                 
@@ -64,7 +65,7 @@ Rectangle {
                         id: statusLabel
                         anchors.centerIn: parent
                         text: root.isScanning ? "⏳ " + root.foldersCount : "✅ " + root.foldersCount
-                        color: root.badgeTextColor
+                        color: Contraste.surAplat(root.badgeTextColor, parent.color, [root.textColor, root.bgColor])
                         font.bold: true
                     }
                 }
@@ -74,14 +75,14 @@ Rectangle {
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 36
                     radius: 18
-                    color: refreshMouse.containsMouse ? Qt.lighter(root.primaryColor, 1.2) : root.primaryColor
+                    color: refreshMouse.containsMouse ? Contraste.survol(root.primaryColor, Contraste.surAplat(root.badgeTextColor, root.primaryColor, [root.textColor, root.bgColor], Contraste.ICONE), 1.2) : root.primaryColor
                     
                     Kirigami.Icon {
                         anchors.centerIn: parent
                         source: "view-refresh"
                         width: 20
                         height: 20
-                        color: root.badgeTextColor
+                        color: Contraste.surAplat(root.badgeTextColor, root.primaryColor, [root.textColor, root.bgColor], Contraste.ICONE)
                     }
                     
                     MouseArea {
@@ -118,7 +119,7 @@ Rectangle {
                     source: "search"
                     Layout.preferredWidth: 24
                     Layout.preferredHeight: 24
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.1), Contraste.ICONE)
                 }
                 
                 QQC2.TextField {
@@ -130,8 +131,8 @@ Rectangle {
                         color: "transparent"
                     }
                     
-                    color: root.textColor
-                    placeholderTextColor: root.secTextColor
+                    color: Contraste.lisible(root.textColor, Qt.darker(root.bgColor, 1.1))
+                    placeholderTextColor: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.1))
                     
                     Keys.onPressed: (event) => {
                         if (event.key === Qt.Key_Escape) {
@@ -165,12 +166,12 @@ Rectangle {
     Layout.preferredWidth: 24
     Layout.preferredHeight: 24
     radius: 12
-    color: clearMouse.containsMouse ? Qt.lighter(root.accentColor, 1.3) : root.accentColor
+    color: clearMouse.containsMouse ? Contraste.survol(root.accentColor, Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor]), 1.3) : root.accentColor
     
     QQC2.Label {
         anchors.centerIn: parent
         text: "×"
-        color: root.badgeTextColor
+        color: Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
         font.bold: true
         font.pixelSize: root.badgeFontSize
     }
@@ -238,7 +239,7 @@ Rectangle {
                                 text: model.name
                                 font.bold: true
                                 font.pixelSize: root.textFontSize
-                                color: root.textColor
+                                color: Contraste.lisible(root.textColor, itemMouse.containsMouse ? root.secondaryColor : Qt.darker(root.bgColor, 1.05))
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -246,7 +247,7 @@ Rectangle {
                             QQC2.Label {
                                 text: model.path
                                 font.pixelSize: root.smallFontSize
-                                color: root.secTextColor
+                                color: Contraste.lisible(root.secTextColor, itemMouse.containsMouse ? root.secondaryColor : Qt.darker(root.bgColor, 1.05))
                                 elide: Text.ElideMiddle
                                 Layout.fillWidth: true
                             }
@@ -262,7 +263,7 @@ Rectangle {
                             QQC2.Label {
                                 anchors.centerIn: parent
                                 text: "↗"
-                                color: root.bgColor
+                                color: Contraste.surAplat(root.bgColor, parent.color, [root.textColor, root.badgeTextColor])
                                 font.bold: true
                             }
                         }
@@ -301,21 +302,20 @@ Rectangle {
                     Layout.preferredWidth: 64
                     Layout.preferredHeight: 64
                     Layout.alignment: Qt.AlignHCenter
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.05), Contraste.ICONE)
                 }
                 
                 QQC2.Label {
                     text: "Aucun dossier trouvé"
                     font.pixelSize: root.titleFontSize - 4
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.05))
                     Layout.alignment: Qt.AlignHCenter
                 }
                 
                 QQC2.Label {
                     text: "Essaye un autre terme de recherche"
                     font.pixelSize: root.smallFontSize + 1
-                    color: root.secTextColor
-                    opacity: 0.7
+                    color: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.05))
                     Layout.alignment: Qt.AlignHCenter
                 }
             }
@@ -353,7 +353,7 @@ Rectangle {
                     text: root.isScanning ? "Scan en cours..." : "🔎 Tape pour chercher"
                     font.pixelSize: root.titleFontSize - 2
                     font.bold: true
-                    color: root.textColor
+                    color: Contraste.lisible(root.textColor, Qt.darker(root.bgColor, 1.05))
                     Layout.alignment: Qt.AlignHCenter
                 }
                 
@@ -368,7 +368,7 @@ Rectangle {
                         id: countLabel
                         anchors.centerIn: parent
                         text: root.foldersCount + " dossiers indexés"
-                        color: root.badgeTextColor
+                        color: Contraste.surAplat(root.badgeTextColor, parent.color, [root.textColor, root.bgColor])
                         font.bold: true
                     }
                 }
@@ -376,7 +376,7 @@ Rectangle {
                 QQC2.Label {
                     text: root.isScanning ? "Patience, ça arrive... ☕" : "Prêt à explorer ! 🚀"
                     font.pixelSize: root.smallFontSize + 1
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, Qt.darker(root.bgColor, 1.05))
                     Layout.alignment: Qt.AlignHCenter
                 }
             }

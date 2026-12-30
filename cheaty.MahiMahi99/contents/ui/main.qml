@@ -11,6 +11,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
+import "Contraste.js" as Contraste
 
 PlasmoidItem {
     id: root
@@ -53,6 +54,7 @@ PlasmoidItem {
     component ThemedButton: Button {
         id: themedButton
         property string iconName: ""
+        readonly property color contentColor: Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
 
         hoverEnabled: true
         leftPadding: 10
@@ -62,8 +64,8 @@ PlasmoidItem {
 
         background: Rectangle {
             radius: root.borderRadius
-            color: themedButton.down ? Qt.darker(root.accentColor, 1.2)
-                 : themedButton.hovered ? Qt.lighter(root.accentColor, 1.15)
+            color: themedButton.down ? Contraste.survol(root.accentColor, themedButton.contentColor, 1.3)
+                 : themedButton.hovered ? Contraste.survol(root.accentColor, themedButton.contentColor, 1.15)
                  : root.accentColor
         }
 
@@ -73,7 +75,7 @@ PlasmoidItem {
             Kirigami.Icon {
                 source: themedButton.iconName
                 visible: themedButton.iconName !== ""
-                color: root.badgeTextColor
+                color: themedButton.contentColor
                 isMask: true
                 Layout.preferredWidth: Kirigami.Units.iconSizes.small
                 Layout.preferredHeight: Kirigami.Units.iconSizes.small
@@ -82,7 +84,7 @@ PlasmoidItem {
             Label {
                 font.pixelSize: root.textFontSize
                 text: themedButton.text
-                color: root.badgeTextColor
+                color: themedButton.contentColor
             }
         }
     }
@@ -106,6 +108,8 @@ PlasmoidItem {
     }
     
     preferredRepresentation: compactRepresentation
+    // Épinglé, le popup reste ouvert quand on clique ailleurs (copier un extrait, le coller, revenir)
+    hideOnWindowDeactivate: !plasmoid.configuration.keepOpen
     toolTipMainText: "Cheaty"
     toolTipSubText: loadedSheets.length + " cheatsheets disponibles"
     
@@ -195,10 +199,20 @@ PlasmoidItem {
                 PlasmaComponents.Label {
                     text: "Cheaty"
                     font.pixelSize: root.titleFontSize
-                    color: root.primaryColor
+                    color: Contraste.lisible(root.primaryColor, root.bgColor)
                     Layout.fillWidth: true
                 }
                 
+                ThemedButton {
+                    iconName: plasmoid.configuration.keepOpen ? "window-unpin" : "window-pin"
+                    text: plasmoid.configuration.keepOpen ? "Désépingler" : "Épingler"
+                    onClicked: plasmoid.configuration.keepOpen = !plasmoid.configuration.keepOpen
+                    ToolTip.visible: hovered
+                    ToolTip.text: plasmoid.configuration.keepOpen
+                                  ? "Fermer Cheaty quand on clique ailleurs"
+                                  : "Garder Cheaty ouvert quand on clique ailleurs"
+                }
+
                 ThemedButton {
                     iconName: "view-refresh"
                     text: "Recharger"
@@ -227,7 +241,7 @@ PlasmoidItem {
                             font.pixelSize: root.textFontSize
                             text: "Cheatsheets (" + root.loadedSheets.length + ")"
                             font.bold: true
-                            color: root.textColor
+                            color: Contraste.lisible(root.textColor, root.bgColor)
                         }
                         
                         ScrollView {
@@ -268,7 +282,8 @@ PlasmoidItem {
                                         PlasmaComponents.Label {
                                             font.pixelSize: root.textFontSize
                                             text: modelData.name || "Sans nom"
-                                            color: sheetDelegate.highlighted ? root.badgeTextColor : root.textColor
+                                            color: sheetDelegate.highlighted ? Contraste.surAplat(root.badgeTextColor, root.accentColor, [root.textColor, root.bgColor])
+                                                 : Contraste.lisible(root.textColor, sheetDelegate.hovered ? root.secondaryColor : root.bgColor)
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
                                         }
@@ -303,7 +318,7 @@ PlasmoidItem {
                         PlasmaComponents.Label {
                             text: root.currentSheetName
                             font.bold: true
-                            color: root.primaryColor
+                            color: Contraste.lisible(root.primaryColor, root.bgColor)
                             font.pixelSize: root.titleFontSize - 2
                         }
                         
@@ -352,14 +367,13 @@ PlasmoidItem {
                                                 font.pixelSize: root.textFontSize
                                                 text: (root.isSectionExpanded(model.sectionName) ? "▼ " : "▶ ") + model.sectionName
                                                 font.bold: true
-                                                color: root.badgeTextColor
+                                                color: Contraste.surAplat(root.badgeTextColor, root.primaryColor, [root.textColor, root.bgColor])
                                                 Layout.fillWidth: true
                                             }
                                             
                                             PlasmaComponents.Label {
                                                 text: "(" + model.itemCount + " items)"
-                                                color: root.badgeTextColor
-                                                opacity: 0.8
+                                                color: Contraste.surAplat(root.badgeTextColor, root.primaryColor, [root.textColor, root.bgColor])
                                                 font.pixelSize: root.smallFontSize + 2
                                             }
                                         }
@@ -390,14 +404,14 @@ PlasmoidItem {
                                                 font.pixelSize: root.textFontSize
                                                 text: model.itemName || ""
                                                 font.bold: true
-                                                color: root.textColor
+                                                color: Contraste.lisible(root.textColor, root.secondaryColor)
                                                 Layout.fillWidth: true
                                             }
                                             
                                             PlasmaComponents.Label {
                                                 font.pixelSize: root.textFontSize
                                                 text: model.description || ""
-                                                color: root.secTextColor
+                                                color: Contraste.lisible(root.secTextColor, root.secondaryColor)
                                                 wrapMode: Text.WordWrap
                                                 Layout.fillWidth: true
                                                 visible: text !== ""
@@ -419,7 +433,7 @@ PlasmoidItem {
                                                     anchors.margins: 5
                                                     text: model.code || ""
                                                     font.family: "monospace"
-                                                    color: root.textColor
+                                                    color: Contraste.lisible(root.textColor, root.tertiaryColor)
                                                     wrapMode: Text.Wrap
                                                     textFormat: Text.PlainText
                                                 }
@@ -471,15 +485,14 @@ PlasmoidItem {
                 PlasmaComponents.Label {
                     font.pixelSize: root.textFontSize
                     text: "📋 " + root.loadedSheets.length + " cheatsheets chargés"
-                    color: root.secTextColor
+                    color: Contraste.lisible(root.secTextColor, root.bgColor)
                 }
                 
                 Item { Layout.fillWidth: true }
                 
                 PlasmaComponents.Label {
                     text: "Clic-milieu sur l'icône pour recharger | Cliquez sur les sections pour les replier/déplier"
-                    color: root.secTextColor
-                    opacity: 0.7
+                    color: Contraste.lisible(root.secTextColor, root.bgColor)
                     font.pixelSize: root.smallFontSize
                 }
             }

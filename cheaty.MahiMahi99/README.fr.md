@@ -14,6 +14,7 @@ Tes antisèches à un clic du panneau : HTML, CSS, JavaScript, Bootstrap 5.3, Ma
   echo 'QML_XHR_ALLOW_FILE_READ=1' > ~/.config/environment.d/cheaty.conf
   ```
 - Ajouter ta fiche : un dossier `contents/refdocs/<Nom>/` avec un `sheet.json` (et un `icon.svg`), puis **Recharger** ou clic du milieu sur l'icône.
+- Le popup reste ouvert quand tu cliques ailleurs ; pour le fermer, reclique l'icône. **Désépingler** le fait se fermer tout seul.
 
 ## Réglages
 

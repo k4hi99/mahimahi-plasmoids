@@ -5,6 +5,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
+import "Contraste.js" as Contraste
 
 PlasmoidItem {
     id: root
@@ -188,7 +189,7 @@ PlasmoidItem {
                         text: trackTitle
                         font.pixelSize: titleFontSize
                         font.weight: Font.Bold
-                        color: textColor
+                        color: Contraste.lisible(textColor, bgColor)
                         elide: Text.ElideRight
                         maximumLineCount: 2
                         wrapMode: Text.Wrap
@@ -198,7 +199,7 @@ PlasmoidItem {
                         Layout.fillWidth: true
                         text: trackArtist
                         font.pixelSize: textFontSize
-                        color: secTextColor
+                        color: Contraste.lisible(secTextColor, bgColor)
                         elide: Text.ElideRight
                     }
                 }
@@ -214,7 +215,7 @@ PlasmoidItem {
                     icon.name: "media-skip-backward"
                     icon.width: buttonSize
                     icon.height: buttonSize
-                    icon.color: primaryColor
+                    icon.color: Contraste.lisible(primaryColor, bgColor, Contraste.ICONE)
                     enabled: canGoPrevious && ready
                     onClicked: previousTrack()
                     
@@ -227,7 +228,7 @@ PlasmoidItem {
                     icon.name: isPlaying ? "media-playback-pause" : "media-playback-start"
                     icon.width: buttonSize * 1.2
                     icon.height: buttonSize * 1.2
-                    icon.color: isPlaying ? pauseColor : accentColor
+                    icon.color: Contraste.lisible(isPlaying ? pauseColor : accentColor, bgColor, Contraste.ICONE)
                     enabled: ready && (isPlaying ? canPause : canPlay)
                     onClicked: togglePlayPause()
                     
@@ -240,7 +241,7 @@ PlasmoidItem {
                     icon.name: "media-skip-forward"
                     icon.width: buttonSize
                     icon.height: buttonSize
-                    icon.color: primaryColor
+                    icon.color: Contraste.lisible(primaryColor, bgColor, Contraste.ICONE)
                     enabled: canGoNext && ready
                     onClicked: nextTrack()
                     
@@ -302,8 +303,7 @@ PlasmoidItem {
                     PlasmaComponents.Label {
                         text: formatTime(trackPosition)
                         font.pixelSize: smallFontSize
-                        color: secTextColor
-                        opacity: 0.8
+                        color: Contraste.lisible(secTextColor, bgColor)
                     }
                     
                     Item { Layout.fillWidth: true }
@@ -311,8 +311,7 @@ PlasmoidItem {
                     PlasmaComponents.Label {
                         text: formatTime(trackLength)
                         font.pixelSize: smallFontSize
-                        color: secTextColor
-                        opacity: 0.8
+                        color: Contraste.lisible(secTextColor, bgColor)
                     }
                 }
             }

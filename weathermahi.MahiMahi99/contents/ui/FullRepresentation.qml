@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 Item {
     id: fullRep
@@ -118,13 +119,13 @@ Item {
                         Layout.preferredWidth: fullMainIconSize
                         Layout.preferredHeight: fullMainIconSize
                         Layout.alignment: Qt.AlignHCenter
-                        color: primaryColor
+                        color: Contraste.lisible(primaryColor, bgColor, Contraste.ICONE)
                     }
                     
                     Text {
                         Layout.fillWidth: true
                         text: errorMessage || "Configurez votre clé API OpenWeatherMap"
-                        color: textColor
+                        color: Contraste.lisible(textColor, bgColor)
                         font.pixelSize: textFontSize
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
@@ -148,12 +149,12 @@ Item {
                                 source: "configure"
                                 Layout.preferredWidth: 16
                                 Layout.preferredHeight: 16
-                                color: textColor
+                                color: Contraste.lisible(textColor, primaryColor, Contraste.ICONE)
                             }
                             
                             Text {
                                 text: "Configurer"
-                                color: textColor
+                                color: Contraste.lisible(textColor, primaryColor)
                                 font.pixelSize: smallFontSize + 2
                             }
                         }
@@ -190,7 +191,7 @@ Item {
                             source: {
                                 if (!weatherData) return ""
                                 var svg = getWeatherIconSvg(weatherData.weather[0].icon)
-                                return "data:image/svg+xml;utf8," + svg.replace(/currentColor/g, primaryColor)
+                                return "data:image/svg+xml;utf8," + svg.replace(/currentColor/g, String(Contraste.lisible(primaryColor, bgColor, Contraste.ICONE)))
                             }
                         }
                     }
@@ -202,13 +203,13 @@ Item {
                             text: city
                             font.pixelSize: titleFontSize
                             font.bold: true
-                            color: textColor
+                            color: Contraste.lisible(textColor, bgColor)
                         }
                         
                         Text {
                             text: weatherData ? weatherData.weather[0].description : ""
                             font.pixelSize: textFontSize
-                            color: secTextColor
+                            color: Contraste.lisible(secTextColor, bgColor)
                             Component.onCompleted: {
                                 if (text) {
                                     text = text.charAt(0).toUpperCase() + text.slice(1)
@@ -223,14 +224,14 @@ Item {
                                 text: weatherData ? Math.round(weatherData.main.temp) : ""
                                 font.pixelSize: fullTempSize
                                 font.bold: true
-                                color: textColor
+                                color: Contraste.lisible(textColor, bgColor)
                             }
                             
                             Text {
                                 text: "°C"
                                 font.pixelSize: fullTempSize
                                 font.bold: true
-                                color: unitIndicatorColor
+                                color: Contraste.lisible(unitIndicatorColor, bgColor)
                             }
                         }
                     }
@@ -258,14 +259,14 @@ Item {
                             source: "temperature-warm"
                             Layout.preferredWidth: detailIconSize
                             Layout.preferredHeight: detailIconSize
-                            color: accentColor
+                            color: Contraste.lisible(accentColor, bgColor, Contraste.ICONE)
                         }
                         ColumnLayout {
                             spacing: 0
                             Text {
                                 text: "Ressenti"
                                 font.pixelSize: smallFontSize
-                                color: secTextColor
+                                color: Contraste.lisible(secTextColor, bgColor)
                             }
                             Row {
                                 spacing: 1
@@ -273,13 +274,13 @@ Item {
                                     text: weatherData ? Math.round(weatherData.main.feels_like) : ""
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: textColor
+                                    color: Contraste.lisible(textColor, bgColor)
                                 }
                                 Text {
                                     text: "°C"
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: unitIndicatorColor
+                                    color: Contraste.lisible(unitIndicatorColor, bgColor)
                                 }
                             }
                         }
@@ -292,14 +293,14 @@ Item {
                             source: "weather-windy"
                             Layout.preferredWidth: detailIconSize
                             Layout.preferredHeight: detailIconSize
-                            color: accentColor
+                            color: Contraste.lisible(accentColor, bgColor, Contraste.ICONE)
                         }
                         ColumnLayout {
                             spacing: 0
                             Text {
                                 text: "Vent"
                                 font.pixelSize: smallFontSize
-                                color: secTextColor
+                                color: Contraste.lisible(secTextColor, bgColor)
                             }
                             Row {
                                 spacing: 1
@@ -307,13 +308,13 @@ Item {
                                     text: weatherData ? Math.round(weatherData.wind.speed * 3.6) : ""
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: textColor
+                                    color: Contraste.lisible(textColor, bgColor)
                                 }
                                 Text {
                                     text: " km/h"
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: unitIndicatorColor
+                                    color: Contraste.lisible(unitIndicatorColor, bgColor)
                                 }
                             }
                         }
@@ -326,14 +327,14 @@ Item {
                             source: "humidity"
                             Layout.preferredWidth: detailIconSize
                             Layout.preferredHeight: detailIconSize
-                            color: accentColor
+                            color: Contraste.lisible(accentColor, bgColor, Contraste.ICONE)
                         }
                         ColumnLayout {
                             spacing: 0
                             Text {
                                 text: "Humidité"
                                 font.pixelSize: smallFontSize
-                                color: secTextColor
+                                color: Contraste.lisible(secTextColor, bgColor)
                             }
                             Row {
                                 spacing: 1
@@ -341,13 +342,13 @@ Item {
                                     text: weatherData ? weatherData.main.humidity : ""
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: textColor
+                                    color: Contraste.lisible(textColor, bgColor)
                                 }
                                 Text {
                                     text: "%"
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: unitIndicatorColor
+                                    color: Contraste.lisible(unitIndicatorColor, bgColor)
                                 }
                             }
                         }
@@ -360,14 +361,14 @@ Item {
                             source: "pressure-barometer"
                             Layout.preferredWidth: detailIconSize
                             Layout.preferredHeight: detailIconSize
-                            color: accentColor
+                            color: Contraste.lisible(accentColor, bgColor, Contraste.ICONE)
                         }
                         ColumnLayout {
                             spacing: 0
                             Text {
                                 text: "Pression"
                                 font.pixelSize: smallFontSize
-                                color: secTextColor
+                                color: Contraste.lisible(secTextColor, bgColor)
                             }
                             Row {
                                 spacing: 1
@@ -375,13 +376,13 @@ Item {
                                     text: weatherData ? weatherData.main.pressure : ""
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: textColor
+                                    color: Contraste.lisible(textColor, bgColor)
                                 }
                                 Text {
                                     text: " hPa"
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: unitIndicatorColor
+                                    color: Contraste.lisible(unitIndicatorColor, bgColor)
                                 }
                             }
                         }
@@ -394,14 +395,14 @@ Item {
                             source: "visibility"
                             Layout.preferredWidth: detailIconSize
                             Layout.preferredHeight: detailIconSize
-                            color: accentColor
+                            color: Contraste.lisible(accentColor, bgColor, Contraste.ICONE)
                         }
                         ColumnLayout {
                             spacing: 0
                             Text {
                                 text: "Visibilité"
                                 font.pixelSize: smallFontSize
-                                color: secTextColor
+                                color: Contraste.lisible(secTextColor, bgColor)
                             }
                             Row {
                                 spacing: 1
@@ -409,13 +410,13 @@ Item {
                                     text: weatherData ? (weatherData.visibility / 1000).toFixed(1) : ""
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: textColor
+                                    color: Contraste.lisible(textColor, bgColor)
                                 }
                                 Text {
                                     text: " km"
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: unitIndicatorColor
+                                    color: Contraste.lisible(unitIndicatorColor, bgColor)
                                 }
                             }
                         }
@@ -428,14 +429,14 @@ Item {
                             source: "weather-clouds"
                             Layout.preferredWidth: detailIconSize
                             Layout.preferredHeight: detailIconSize
-                            color: accentColor
+                            color: Contraste.lisible(accentColor, bgColor, Contraste.ICONE)
                         }
                         ColumnLayout {
                             spacing: 0
                             Text {
                                 text: "Nuages"
                                 font.pixelSize: smallFontSize
-                                color: secTextColor
+                                color: Contraste.lisible(secTextColor, bgColor)
                             }
                             Row {
                                 spacing: 1
@@ -443,13 +444,13 @@ Item {
                                     text: weatherData ? weatherData.clouds.all : ""
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: textColor
+                                    color: Contraste.lisible(textColor, bgColor)
                                 }
                                 Text {
                                     text: "%"
                                     font.pixelSize: detailValueSize
                                     font.bold: true
-                                    color: unitIndicatorColor
+                                    color: Contraste.lisible(unitIndicatorColor, bgColor)
                                 }
                             }
                         }
@@ -468,7 +469,7 @@ Item {
                     text: "Prévisions"
                     font.pixelSize: textFontSize
                     font.bold: true
-                    color: textColor
+                    color: Contraste.lisible(textColor, bgColor)
                     Layout.alignment: Qt.AlignHCenter
                 }
                 
@@ -499,7 +500,7 @@ Item {
                                         return ""
                                     }
                                     font.pixelSize: forecastDaySize
-                                    color: secTextColor
+                                    color: Contraste.lisible(secTextColor, secondaryColor)
                                     horizontalAlignment: Text.AlignHCenter
                                     Layout.alignment: Qt.AlignHCenter
                                 }
@@ -522,7 +523,7 @@ Item {
                                             var idx = index * 8 + 4
                                             if (forecastData && forecastData.list && idx < forecastData.list.length) {
                                                 var svg = getWeatherIconSvg(forecastData.list[idx].weather[0].icon)
-                                                return "data:image/svg+xml;utf8," + svg.replace(/currentColor/g, primaryColor)
+                                                return "data:image/svg+xml;utf8," + svg.replace(/currentColor/g, String(Contraste.lisible(primaryColor, secondaryColor, Contraste.ICONE)))
                                             }
                                             return ""
                                         }
@@ -543,7 +544,7 @@ Item {
                                         }
                                         font.pixelSize: forecastTempSize
                                         font.bold: true
-                                        color: textColor
+                                        color: Contraste.lisible(textColor, secondaryColor)
                                         horizontalAlignment: Text.AlignHCenter
                                     }
                                     
@@ -551,7 +552,7 @@ Item {
                                         text: "°"
                                         font.pixelSize: forecastTempSize
                                         font.bold: true
-                                        color: unitIndicatorColor
+                                        color: Contraste.lisible(unitIndicatorColor, secondaryColor)
                                         horizontalAlignment: Text.AlignHCenter
                                     }
                                 }

@@ -1,0 +1,370 @@
+{
+	"name": "Astro 7",
+	"description": "Web framework for content-driven sites: components, routing, collections, islands and on-demand rendering",
+	"author": "MahiMahi99",
+	"version": "7.5",
+	"sections": {
+		"01/ Getting Started": {
+			"a. Create a Project": {
+				"description": "The wizard asks for a template and dependencies",
+				"code": "npm create astro@latest\n\n# With integrations\nnpm create astro@latest -- --add react --add tailwind\n\n# From a template or a GitHub repository\nnpm create astro@latest -- --template blog\nnpm create astro@latest -- --template user/repo"
+			},
+			"b. Requirements": {
+				"description": "Node.js 22.23.4 or higher, even versions only (23 is not supported)",
+				"code": "node -v"
+			},
+			"c. Daily Commands": {
+				"description": "From the project folder",
+				"code": "npm run dev        # dev server on http://localhost:4321\nnpm run build      # production site in dist/\nnpm run preview    # test the build locally\n\n# Pass an option through npm\nnpm run dev -- --port 8080"
+			},
+			"d. Upgrade": {
+				"description": "Updates Astro and its integrations together",
+				"code": "npx @astrojs/upgrade"
+			}
+		},
+		"02/ CLI": {
+			"a. Commands": {
+				"description": "npx astro <command>",
+				"code": "dev           start the dev server\nbuild         build the site\npreview       serve the build locally\ncheck         type-check .astro files (exits with 1 on errors)\nsync          regenerate the types (collections, env, actions)\nadd           add an integration\ninfo          versions and setup, handy for bug reports\ndocs          open the documentation\npreferences   user settings (devToolbar...)\ncreate-key    encryption key for server islands\ntelemetry     enable or disable telemetry"
+			},
+			"b. Useful Options": {
+				"description": "For dev, build and preview",
+				"code": "npx astro dev --port 3000\nnpx astro dev --host              # reachable from the phone on the same network\nnpx astro dev --open              # open the browser\nnpx astro dev --force             # clear the content cache\nnpx astro dev --mode staging      # load .env.staging\nnpx astro build --verbose"
+			},
+			"c. Background Dev Server": {
+				"description": "Keeps running without holding the terminal",
+				"code": "npx astro dev --background\nnpx astro dev status\nnpx astro dev logs --follow\nnpx astro dev stop"
+			},
+			"d. Shortcuts": {
+				"description": "While the dev server is running",
+				"code": "s + Enter   sync the content\no + Enter   open in the browser\nq + Enter   quit"
+			}
+		},
+		"03/ Project Structure": {
+			"a. Folders": {
+				"description": "Only src/pages/ is reserved, the rest is convention",
+				"code": "public/                 copied as is (favicon, robots.txt)\nsrc/\n  pages/                each file is a route (required)\n  components/           reusable components\n  layouts/              page shells\n  styles/               global CSS\n  assets/               images to optimize\nastro.config.mjs        configuration\ntsconfig.json\npackage.json"
+			},
+			"b. Special Files": {
+				"description": "Names Astro looks for",
+				"code": "src/content.config.ts       content collections\nsrc/live.config.ts          live collections\nsrc/middleware.ts           middleware (exports onRequest)\nsrc/actions/index.ts        actions (exports server)\nsrc/env.d.ts                your global types\nsrc/fetch.ts                advanced routing (name reserved since v7)\nsrc/pages/404.astro         not found page\nsrc/pages/500.astro         error page (on-demand pages only)"
+			},
+			"c. .gitignore": {
+				"description": "Never commit these",
+				"code": "node_modules/\ndist/\n.astro/\n.env*"
+			}
+		},
+		"04/ Components": {
+			"a. Anatomy": {
+				"description": "The code between --- runs on the server, never in the browser",
+				"code": "---\nimport Card from '../components/Card.astro';\nconst name = 'Astro';\nconst res = await fetch('https://api.example.com/items');\nconst items = await res.json();\n---\n<h1>Hello {name}!</h1>\n{items.map((item) => <Card title={item.title} />)}\n\n<style>\n  h1 { color: purple; }\n</style>"
+			},
+			"b. Props": {
+				"description": "Typed, with default values",
+				"code": "---\ninterface Props {\n  title: string;\n  color?: string;\n}\nconst { title, color = 'blue' } = Astro.props;\n---\n<h2 style={`color: ${color}`}>{title}</h2>\n\n<!-- Usage -->\n<Card title=\"Hello\" color=\"red\" />"
+			},
+			"c. Expressions": {
+				"description": "Like JSX, but with real HTML attributes (class, not className)",
+				"code": "{visible && <p>Shown</p>}\n{count > 0 ? <p>{count} items</p> : <p>Empty</p>}\n{list.map((x) => <li>{x}</li>)}\n\n<a href={url} class={active ? 'on' : 'off'}>Link</a>\n\n<!-- Visible in the final HTML -->\n{/* Removed from the final HTML */}"
+			},
+			"d. Slots": {
+				"description": "Children, with a name and a fallback",
+				"code": "<!-- Layout.astro -->\n<header><slot name=\"header\" /></header>\n<main><slot>Default content</slot></main>\n\n<!-- Usage -->\n<Layout>\n  <h1 slot=\"header\">Title</h1>\n  <p>Goes in the default slot</p>\n</Layout>\n\n<!-- Several elements in a named slot -->\n<Fragment slot=\"header\"><h1>A</h1><p>B</p></Fragment>"
+			},
+			"e. Conditional Slot": {
+				"description": "Render a wrapper only if the slot is filled",
+				"code": "{Astro.slots.has('footer') && (\n  <footer><slot name=\"footer\" /></footer>\n)}"
+			},
+			"f. class:list": {
+				"description": "Combine classes, false values are ignored",
+				"code": "---\nconst { active, class: className, ...rest } = Astro.props;\n---\n<div class:list={['card', { active }, className]} {...rest}>\n  <slot />\n</div>"
+			},
+			"g. Raw HTML": {
+				"description": "set:html is not escaped: trusted content only",
+				"code": "<div set:html={html} />\n<div set:text={text} />\n<Fragment set:html={html} />\n\n<!-- Keep { } as plain text -->\n<pre is:raw>{not an expression}</pre>"
+			}
+		},
+		"05/ Layouts and Markdown": {
+			"a. Base Layout": {
+				"description": "The HTML shell shared by your pages",
+				"code": "---\nimport '../styles/global.css';\ninterface Props { title: string }\nconst { title } = Astro.props;\n---\n<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width\" />\n    <title>{title}</title>\n  </head>\n  <body>\n    <slot />\n  </body>\n</html>"
+			},
+			"b. Use the Layout": {
+				"description": "In a page",
+				"code": "---\nimport Base from '../layouts/Base.astro';\n---\n<Base title=\"Home\">\n  <h1>Welcome</h1>\n</Base>"
+			},
+			"c. Markdown Page": {
+				"description": "A .md file in src/pages/ is a page too",
+				"code": "---\nlayout: ../layouts/Base.astro\ntitle: My page\n---\n\n# Hello\n\nText in **Markdown**."
+			},
+			"d. MDX": {
+				"description": "Components inside Markdown",
+				"code": "npx astro add mdx\n\n---\ntitle: My page\n---\nimport Chart from '../components/Chart.astro';\n\n# Results\n\n<Chart year={2026} />"
+			}
+		},
+		"06/ Styles and Scripts": {
+			"a. Scoped Styles": {
+				"description": "A <style> only affects its own component",
+				"code": "<style>\n  p { color: red; }              /* this component only */\n  :global(.markdown p) { margin: 0; }\n</style>\n\n<style is:global>\n  body { margin: 0; }            /* the whole site */\n</style>"
+			},
+			"b. Variables from Frontmatter": {
+				"description": "define:vars creates CSS variables",
+				"code": "---\nconst color = 'tomato';\n---\n<h1>Title</h1>\n<style define:vars={{ color }}>\n  h1 { color: var(--color); }\n</style>"
+			},
+			"c. Global CSS and Sass": {
+				"description": "Import in the frontmatter, usually in the layout",
+				"code": "---\nimport '../styles/global.css';\n---\n\n# For Sass\nnpm install sass\n\n<style lang=\"scss\">\n  nav { a { color: red; } }\n</style>"
+			},
+			"d. Tailwind": {
+				"description": "Version 4, through the Vite plugin",
+				"code": "npx astro add tailwind\n\n/* src/styles/global.css */\n@import \"tailwindcss\";"
+			},
+			"e. Client Script": {
+				"description": "Bundled, TypeScript supported, no onclick={...} in templates",
+				"code": "<button class=\"like\">Like</button>\n\n<script>\n  document.querySelectorAll('.like').forEach((btn) => {\n    btn.addEventListener('click', () => alert('Thanks!'));\n  });\n</script>"
+			},
+			"f. Inline Script": {
+				"description": "is:inline leaves it untouched, define:vars passes data",
+				"code": "<script is:inline src=\"https://example.com/widget.js\"></script>\n\n<script define:vars={{ id }}>\n  console.log(id);\n</script>"
+			}
+		},
+		"07/ Routing": {
+			"a. File Routes": {
+				"description": "One file, one URL. Links are plain <a>",
+				"code": "src/pages/index.astro          /\nsrc/pages/about.astro          /about\nsrc/pages/blog/index.astro     /blog\nsrc/pages/blog/first.md        /blog/first\nsrc/pages/data.json.ts         /data.json\nsrc/pages/_draft.astro         ignored (starts with _)\n\n<a href=\"/about\">About</a>"
+			},
+			"b. Dynamic Route (static)": {
+				"description": "List every page in getStaticPaths",
+				"code": "---\n// src/pages/blog/[slug].astro\nexport function getStaticPaths() {\n  return [\n    { params: { slug: 'one' }, props: { title: 'One' } },\n    { params: { slug: 'two' }, props: { title: 'Two' } },\n  ];\n}\nconst { slug } = Astro.params;\nconst { title } = Astro.props;\n---\n<h1>{title}</h1>"
+			},
+			"c. Dynamic Route (on demand)": {
+				"description": "No getStaticPaths, needs an adapter",
+				"code": "---\n// src/pages/users/[id].astro\nexport const prerender = false;\n\nconst { id } = Astro.params;\nconst user = await getUser(id);\nif (!user) return Astro.redirect('/404');\n---\n<h1>{user.name}</h1>"
+			},
+			"d. Rest Route": {
+				"description": "Any depth",
+				"code": "src/pages/docs/[...path].astro\n\n/docs          params.path = undefined\n/docs/a        params.path = 'a'\n/docs/a/b      params.path = 'a/b'"
+			},
+			"e. Pagination": {
+				"description": "The file is named [page].astro",
+				"code": "---\n// src/pages/blog/[page].astro\nimport type { GetStaticPaths } from 'astro';\nexport const getStaticPaths = (async ({ paginate }) => {\n  const posts = await getPosts();\n  return paginate(posts, { pageSize: 10 });\n}) satisfies GetStaticPaths;\n\nconst { page } = Astro.props;\n---\n{page.data.map((post) => <p>{post.title}</p>)}\n<p>Page {page.currentPage} / {page.lastPage}</p>\n{page.url.prev && <a href={page.url.prev}>Previous</a>}\n{page.url.next && <a href={page.url.next}>Next</a>}"
+			},
+			"f. Redirects": {
+				"description": "In the config, or in a page",
+				"code": "// astro.config.mjs\nexport default defineConfig({\n  redirects: {\n    '/old': '/new',\n    '/blog/[...slug]': '/articles/[...slug]',\n  },\n});\n\n// In a page, never in a child component\nreturn Astro.redirect('/login');\n\n// Show another page without changing the URL\nreturn Astro.rewrite('/404');"
+			},
+			"g. Endpoint": {
+				"description": "A .ts file that returns data",
+				"code": "// src/pages/api/hello.ts\nimport type { APIRoute } from 'astro';\nexport const prerender = false; // needed for POST in static mode\n\nexport const GET: APIRoute = ({ params, url }) => {\n  return Response.json({ hello: url.searchParams.get('name') });\n};\n\nexport const POST: APIRoute = async ({ request }) => {\n  const body = await request.json();\n  return Response.json({ received: body }, { status: 201 });\n};"
+			}
+		},
+		"08/ Content Collections": {
+			"a. Define": {
+				"description": "In src/content.config.ts",
+				"code": "import { defineCollection, reference } from 'astro:content';\nimport { glob, file } from 'astro/loaders';\nimport { z } from 'astro/zod';\n\nconst blog = defineCollection({\n  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),\n  schema: z.object({\n    title: z.string(),\n    pubDate: z.coerce.date(),\n    draft: z.boolean().default(false),\n    tags: z.array(z.string()).optional(),\n    author: reference('authors'),\n  }),\n});\n\nconst authors = defineCollection({\n  loader: file('src/data/authors.json'), // each entry needs an id\n  schema: z.object({ name: z.string() }),\n});\n\nexport const collections = { blog, authors };"
+			},
+			"b. List": {
+				"description": "The order is not guaranteed: always sort",
+				"code": "---\nimport { getCollection } from 'astro:content';\n\nconst posts = (await getCollection('blog', ({ data }) => !data.draft))\n  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());\n---\n<ul>\n  {posts.map((post) => (\n    <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>\n  ))}\n</ul>"
+			},
+			"c. One Page per Entry": {
+				"description": "src/pages/blog/[...id].astro",
+				"code": "---\nimport { getCollection, render } from 'astro:content';\n\nexport async function getStaticPaths() {\n  const posts = await getCollection('blog');\n  return posts.map((post) => ({\n    params: { id: post.id },\n    props: { post },\n  }));\n}\n\nconst { post } = Astro.props;\nconst { Content, headings } = await render(post);\n---\n<h1>{post.data.title}</h1>\n<Content />"
+			},
+			"d. One Entry and References": {
+				"description": "getEntry and getEntries",
+				"code": "import { getEntry, getEntries } from 'astro:content';\n\nconst post = await getEntry('blog', 'first-post');\nconst author = await getEntry(post.data.author);\nconst related = await getEntries(post.data.relatedPosts);\n\n// Type of an entry\nimport type { CollectionEntry } from 'astro:content';\ninterface Props { post: CollectionEntry<'blog'> }"
+			},
+			"e. Live Collections": {
+				"description": "Fetched on each request, in src/live.config.ts, with an adapter",
+				"code": "import { defineLiveCollection } from 'astro:content';\nimport { myLoader } from './my-loader'; // no built-in live loader\n\nconst products = defineLiveCollection({ loader: myLoader() });\nexport const collections = { products };\n\n// In a page\nimport { getLiveCollection, getLiveEntry } from 'astro:content';\nconst { entries, error } = await getLiveCollection('products');\nconst { entry } = await getLiveEntry('products', Astro.params.id);"
+			}
+		},
+		"09/ Islands": {
+			"a. Add a Framework": {
+				"description": "React, Preact, Svelte, Vue, Solid",
+				"code": "npx astro add react\nnpx astro add svelte\nnpx astro add vue"
+			},
+			"b. client:* Directives": {
+				"description": "Without one, the component is plain HTML with no JavaScript",
+				"code": "<Counter client:load />                          right away\n<Counter client:idle />                          when the browser is idle\n<Counter client:visible />                       when it enters the screen\n<Counter client:media=\"(max-width: 50em)\" />     when the media query matches\n<Counter client:only=\"react\" />                  browser only, no server HTML\n\n<!-- Options -->\n<Counter client:idle={{ timeout: 500 }} />\n<Counter client:visible={{ rootMargin: '200px' }} />"
+			},
+			"c. Server Island": {
+				"description": "A slow or personal part, loaded after the page. Needs an adapter",
+				"code": "---\nimport Avatar from '../components/Avatar.astro';\n---\n<Avatar server:defer>\n  <div slot=\"fallback\">Loading...</div>\n</Avatar>"
+			}
+		},
+		"10/ Images and Fonts": {
+			"a. Image": {
+				"description": "Optimized, alt is required",
+				"code": "---\nimport { Image } from 'astro:assets';\nimport photo from '../assets/photo.png';\n---\n<Image src={photo} alt=\"Description\" />\n<Image src={photo} alt=\"Description\" width={400} />\n\n<!-- Responsive -->\n<Image src={photo} alt=\"Description\" layout=\"constrained\" width={800} height={600} />\n\n<!-- public/ or remote: width and height required -->\n<Image src=\"/logo.png\" alt=\"Logo\" width=\"50\" height=\"50\" />"
+			},
+			"b. Picture": {
+				"description": "Several formats",
+				"code": "---\nimport { Picture } from 'astro:assets';\nimport photo from '../assets/photo.png';\n---\n<Picture src={photo} formats={['avif', 'webp']} alt=\"Description\" />"
+			},
+			"c. Remote Images": {
+				"description": "Allow the domain to optimize them",
+				"code": "// astro.config.mjs\nexport default defineConfig({\n  image: {\n    domains: ['images.example.com'],\n    layout: 'constrained',     // default for all images\n    responsiveStyles: true,\n  },\n});"
+			},
+			"d. getImage": {
+				"description": "For a background or an endpoint, server side only",
+				"code": "---\nimport { getImage } from 'astro:assets';\nimport bg from '../assets/bg.png';\nconst optimized = await getImage({ src: bg, format: 'avif' });\n---\n<div style={`background-image: url(${optimized.src})`}></div>"
+			},
+			"e. Fonts": {
+				"description": "Downloaded and served by your own site",
+				"code": "// astro.config.mjs\nimport { defineConfig, fontProviders } from 'astro/config';\nexport default defineConfig({\n  fonts: [{\n    provider: fontProviders.google(),\n    name: 'Roboto',\n    cssVariable: '--font-roboto',\n  }],\n});\n\n<!-- In the layout -->\n---\nimport { Font } from 'astro:assets';\n---\n<head><Font cssVariable=\"--font-roboto\" preload /></head>\n\n/* In the CSS */\nbody { font-family: var(--font-roboto); }"
+			}
+		},
+		"11/ View Transitions and Prefetch": {
+			"a. Enable": {
+				"description": "In the <head> of the layout",
+				"code": "---\nimport { ClientRouter } from 'astro:transitions';\n---\n<head>\n  <ClientRouter />\n</head>"
+			},
+			"b. transition:* Directives": {
+				"description": "Animate, pair, keep",
+				"code": "<img transition:name=\"hero\" src=\"...\" alt=\"...\" />     same element on both pages\n<main transition:animate=\"slide\">...</main>            fade, slide, initial, none\n<video transition:persist>...</video>                  keeps its state across pages\n\n---\nimport { fade } from 'astro:transitions';\n---\n<div transition:animate={fade({ duration: '0.4s' })}></div>"
+			},
+			"c. Navigation": {
+				"description": "Force a full reload, or navigate from code",
+				"code": "<a href=\"/file\" data-astro-reload>Full page load</a>\n<a href=\"/step2\" data-astro-history=\"replace\">Replaces the history entry</a>\n\n<script>\n  import { navigate } from 'astro:transitions/client';\n  navigate('/thanks');\n</script>"
+			},
+			"d. Scripts That Stop Working": {
+				"description": "They run once: use astro:page-load instead",
+				"code": "<script>\n  document.addEventListener('astro:page-load', () => {\n    // First load and after each navigation\n  });\n</script>\n\nOrder of the events:\nastro:before-preparation\nastro:after-preparation\nastro:before-swap\nastro:after-swap\nastro:page-load"
+			},
+			"e. Prefetch": {
+				"description": "Loads pages before the click",
+				"code": "// astro.config.mjs\nexport default defineConfig({\n  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },\n});\n\n<a href=\"/about\" data-astro-prefetch>Default (hover)</a>\n<a href=\"/about\" data-astro-prefetch=\"tap\">tap, hover, viewport or load</a>\n<a href=\"/about\" data-astro-prefetch=\"false\">Never</a>"
+			}
+		},
+		"12/ On-Demand Rendering": {
+			"a. Adapter": {
+				"description": "Needed as soon as a page is rendered on request",
+				"code": "npx astro add node\nnpx astro add vercel\nnpx astro add netlify\nnpx astro add cloudflare"
+			},
+			"b. Per Page or Whole Site": {
+				"description": "Static is the default",
+				"code": "---\nexport const prerender = false;   // this page: on request\n---\n\n// astro.config.mjs: everything on request\nexport default defineConfig({ output: 'server' });\n\n---\nexport const prerender = true;    // except this page\n---"
+			},
+			"c. Request and Response": {
+				"description": "In the page itself, not in a child component",
+				"code": "---\nconst lang = Astro.request.headers.get('accept-language');\nconst q = Astro.url.searchParams.get('q');\n\nAstro.response.status = 404;\nAstro.response.headers.set('Cache-Control', 'no-store');\n---"
+			},
+			"d. Cookies": {
+				"description": "Read, write, delete",
+				"code": "---\nconst theme = Astro.cookies.get('theme')?.value;\nconst isNew = !Astro.cookies.has('visited');\n\nAstro.cookies.set('theme', 'dark', {\n  path: '/',\n  maxAge: 60 * 60 * 24 * 365,\n  httpOnly: true,\n  secure: true,\n  sameSite: 'lax',\n});\nAstro.cookies.delete('old');\n---"
+			},
+			"e. Sessions": {
+				"description": "Data kept on the server",
+				"code": "---\nconst cart = (await Astro.session?.get('cart')) ?? [];\nAstro.session?.set('cart', [...cart, 'item']);\n---\n\nawait context.session?.regenerate();   // at login\ncontext.session?.destroy();            // at logout"
+			},
+			"f. Route Cache": {
+				"description": "Since v7",
+				"code": "// astro.config.mjs\nimport { defineConfig, memoryCache } from 'astro/config';\nexport default defineConfig({\n  cache: { provider: memoryCache() },\n  routeRules: {\n    '/blog/[...slug]': { maxAge: 300, swr: 60 },\n  },\n});\n\n---\nAstro.cache.set({ maxAge: 120, swr: 60, tags: ['home'] });\n---\n\n// Elsewhere, to clear it\nawait context.cache.invalidate({ tags: ['home'] });"
+			}
+		},
+		"13/ Actions": {
+			"a. Define": {
+				"description": "In src/actions/index.ts",
+				"code": "import { defineAction, ActionError } from 'astro:actions';\nimport { z } from 'astro/zod';\n\nexport const server = {\n  subscribe: defineAction({\n    accept: 'form',            // remove it for JSON input\n    input: z.object({ email: z.email() }),\n    handler: async ({ email }, context) => {\n      if (!context.locals.user) {\n        throw new ActionError({ code: 'UNAUTHORIZED', message: 'Log in first' });\n      }\n      return { ok: true };\n    },\n  }),\n};"
+			},
+			"b. Call from the Browser": {
+				"description": "Always check error",
+				"code": "<script>\n  import { actions } from 'astro:actions';\n\n  const { data, error } = await actions.like({ id: '42' });\n  if (error) console.error(error.message);\n\n  // Or throw on error\n  const result = await actions.like.orThrow({ id: '42' });\n</script>"
+			},
+			"c. HTML Form": {
+				"description": "Works without client JavaScript, page rendered on demand",
+				"code": "---\nimport { actions, isInputError } from 'astro:actions';\nexport const prerender = false;\nconst result = Astro.getActionResult(actions.subscribe);\nconst errors = isInputError(result?.error) ? result.error.fields : {};\n---\n{result && !result.error && <p>Thanks!</p>}\n<form method=\"POST\" action={actions.subscribe}>\n  <input type=\"email\" name=\"email\" required />\n  {errors.email && <p>{errors.email.join(', ')}</p>}\n  <button>Subscribe</button>\n</form>"
+			},
+			"d. Security": {
+				"description": "Actions are public endpoints",
+				"code": "Each action answers at /_actions/<name>, even if no page uses it.\nCheck the user inside the handler (context.locals) or in the middleware."
+			}
+		},
+		"14/ Middleware": {
+			"a. Basic": {
+				"description": "In src/middleware.ts, the export must be named onRequest",
+				"code": "import { defineMiddleware } from 'astro:middleware';\n\nexport const onRequest = defineMiddleware(async (context, next) => {\n  context.locals.user = await getUser(context.cookies);\n\n  if (context.url.pathname.startsWith('/admin') && !context.locals.user) {\n    return context.redirect('/login');\n  }\n  return next();\n});"
+			},
+			"b. Several in a Row": {
+				"description": "Run in order",
+				"code": "import { sequence } from 'astro:middleware';\nexport const onRequest = sequence(auth, logging, headers);"
+			},
+			"c. Type locals": {
+				"description": "In src/env.d.ts, then read Astro.locals.user",
+				"code": "declare namespace App {\n  interface Locals {\n    user: { id: string; name: string } | null;\n  }\n}"
+			}
+		},
+		"15/ Environment Variables": {
+			"a. .env Files": {
+				"description": "Only PUBLIC_ variables reach the browser",
+				"code": "# .env\nAPI_SECRET=abc123\nPUBLIC_API_URL=https://api.example.com\n\n// In the code\nimport.meta.env.API_SECRET        // server only\nimport.meta.env.PUBLIC_API_URL    // everywhere"
+			},
+			"b. Built-in Variables": {
+				"description": "Always available",
+				"code": "import.meta.env.MODE        'development' or 'production'\nimport.meta.env.DEV         true in dev\nimport.meta.env.PROD        true in production\nimport.meta.env.SITE        the site option\nimport.meta.env.BASE_URL    the base option"
+			},
+			"c. Typed Variables": {
+				"description": "Checked by Astro",
+				"code": "// astro.config.mjs\nimport { defineConfig, envField } from 'astro/config';\nexport default defineConfig({\n  env: {\n    schema: {\n      API_URL: envField.string({ context: 'client', access: 'public' }),\n      PORT: envField.number({ context: 'server', access: 'public', default: 4321 }),\n      API_SECRET: envField.string({ context: 'server', access: 'secret' }),\n    },\n  },\n});\n\n// In the code\nimport { API_URL } from 'astro:env/client';\nimport { API_SECRET, getSecret } from 'astro:env/server';"
+			},
+			"d. Inside astro.config": {
+				"description": ".env files are not loaded there",
+				"code": "import { loadEnv } from 'vite';\nconst { API_SECRET } = loadEnv(process.env.NODE_ENV, process.cwd(), '');"
+			}
+		},
+		"16/ Internationalization": {
+			"a. Configure": {
+				"description": "One folder per language in src/pages/",
+				"code": "export default defineConfig({\n  i18n: {\n    locales: ['en', 'fr'],\n    defaultLocale: 'en',\n    routing: { prefixDefaultLocale: false },\n    fallback: { fr: 'en' },\n  },\n});\n\nsrc/pages/about.astro         /about\nsrc/pages/fr/about.astro      /fr/about"
+			},
+			"b. Links and Current Language": {
+				"description": "Never write the prefix by hand",
+				"code": "---\nimport { getRelativeLocaleUrl } from 'astro:i18n';\nconst lang = Astro.currentLocale;\n---\n<html lang={lang}>\n<a href={getRelativeLocaleUrl('fr', 'about')}>Français</a>"
+			}
+		},
+		"17/ Configuration": {
+			"a. astro.config.mjs": {
+				"description": "The most used options",
+				"code": "import { defineConfig } from 'astro/config';\nimport react from '@astrojs/react';\nimport sitemap from '@astrojs/sitemap';\n\nexport default defineConfig({\n  site: 'https://example.com',      // needed for the sitemap\n  base: '/docs',                    // if not at the root of the domain\n  output: 'static',                 // or 'server'\n  trailingSlash: 'ignore',          // or 'always', 'never'\n  integrations: [react(), sitemap()],\n  server: { port: 4321, host: false },\n  build: { format: 'directory' },   // or 'file', 'preserve'\n  devToolbar: { enabled: true },\n  vite: {},                         // Vite options\n});"
+			},
+			"b. Official Integrations": {
+				"description": "npx astro add <name>",
+				"code": "Frameworks   react, preact, svelte, vue, solid\nAdapters     node, vercel, netlify, cloudflare\nContent      mdx, markdoc\nOthers       sitemap, partytown, tailwind"
+			},
+			"c. TypeScript and Aliases": {
+				"description": "In tsconfig.json: base, strict or strictest",
+				"code": "{\n  \"extends\": \"astro/tsconfigs/strict\",\n  \"compilerOptions\": {\n    \"paths\": {\n      \"@components/*\": [\"./src/components/*\"],\n      \"@layouts/*\": [\"./src/layouts/*\"]\n    }\n  }\n}\n\n// Then\nimport Card from '@components/Card.astro';"
+			},
+			"d. Type Helpers": {
+				"description": "Reuse the props of an element or a component",
+				"code": "import type { HTMLAttributes, ComponentProps } from 'astro/types';\nimport Button from './Button.astro';\n\ninterface Props extends HTMLAttributes<'a'> { icon?: string }\ntype ButtonProps = ComponentProps<typeof Button>;"
+			}
+		},
+		"18/ The Astro Global": {
+			"a. Always Available": {
+				"description": "In the frontmatter and the template",
+				"code": "Astro.props             props received\nAstro.params            [param] of the route\nAstro.url               current URL (pathname, searchParams...)\nAstro.site              the site option, or undefined\nAstro.slots             has(), render()\nAstro.locals            data from the middleware\nAstro.currentLocale     current language\nAstro.generator         Astro version\nAstro.self              the component itself (recursion)\nAstro.isPrerendered     true for a static page\nAstro.redirect()        Astro.rewrite()"
+			},
+			"b. On-Demand Pages": {
+				"description": "Need an adapter and prerender = false",
+				"code": "Astro.request           method, headers, body\nAstro.response          status, headers\nAstro.cookies           get, set, has, delete\nAstro.session           get, set, regenerate, destroy\nAstro.cache             set, invalidate\nAstro.clientAddress     visitor IP address\nAstro.getActionResult() Astro.callAction()"
+			}
+		},
+		"19/ Upgrading to v7": {
+			"a. What Can Break": {
+				"description": "From the official v6 to v7 guide",
+				"code": "- Vite 8 is now the bundler\n- Unclosed tags are errors: invalid HTML is no longer fixed for you\n- Spaces between inline elements can disappear (see next card)\n- @astrojs/db is removed\n- src/fetch.ts is a reserved name\n- Remark and rehype plugins need @astrojs/markdown-remark (see last card)"
+			},
+			"b. Missing Spaces": {
+				"description": "compressHTML is now 'jsx' by default",
+				"code": "<!-- Add the space yourself -->\n<b>Hello</b>{\" \"}<i>world</i>\n\n// Or go back to the old behavior\nexport default defineConfig({ compressHTML: true });"
+			},
+			"c. Remark and Rehype Plugins": {
+				"description": "Sätteri is the new default Markdown processor",
+				"code": "npm install @astrojs/markdown-remark\n\nimport { defineConfig } from 'astro/config';\nimport { unified } from '@astrojs/markdown-remark';\n\nexport default defineConfig({\n  markdown: {\n    processor: unified({ remarkPlugins: [], rehypePlugins: [] }),\n  },\n});"
+			}
+		}
+	}
+}

@@ -1,0 +1,434 @@
+{
+	"name": "Bootstrap 6 (alpha)",
+	"description": "CSS framework for responsive interfaces: what changed from v5, components, forms and utilities",
+	"author": "MahiMahi99",
+	"version": "6.0.0-alpha.2",
+	"sections": {
+		"01/ Install and Setup": {
+			"a. CDN Starter Page": {
+				"description": "Alpha release: pin the exact version. Scripts must use type=\"module\"",
+				"code": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Bootstrap 6 demo</title>\n  <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css\" rel=\"stylesheet\" integrity=\"sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ\" crossorigin=\"anonymous\">\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <script type=\"module\" src=\"https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js\" integrity=\"sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+\" crossorigin=\"anonymous\"></script>\n</body>\n</html>"
+			},
+			"b. npm": {
+				"description": "While v6 is in alpha, plain \"bootstrap\" still installs v5.3: use the \"next\" tag",
+				"code": "npm install bootstrap@next\n\n# Or pin the exact version\nnpm install bootstrap@6.0.0-alpha.2"
+			},
+			"c. Import CSS and JS": {
+				"description": "In a bundler such as Vite",
+				"code": "import 'bootstrap/dist/css/bootstrap.min.css'\n\n// Only the plugins you need\nimport { Dialog, Menu, Tooltip } from 'bootstrap'\n\n// Or everything\nimport * as bootstrap from 'bootstrap'"
+			},
+			"d. Sass": {
+				"description": "@use replaces @import, and variables live in the bootstrap namespace",
+				"code": "@use \"bootstrap/scss/bootstrap\" with (\n  $spacer: 1rem,\n  $enable-shadows: false\n);\n\n.custom {\n  padding: bootstrap.$spacer;\n\n  @include bootstrap.media-breakpoint-up(md) {\n    padding: bootstrap.$spacer * 2;\n  }\n}"
+			}
+		},
+		"02/ What Changed from v5": {
+			"a. Responsive Prefix": {
+				"description": "The breakpoint is now a prefix, not an infix",
+				"code": "v5                      v6\nd-md-none               md:d-none\ncol-md-6                md:col-6\noffset-md-2             md:offset-2\nrow-cols-md-3           md:row-cols-3\ng-md-3                  md:g-3\ncontainer-md            md:container\nnavbar-expand-md        md:navbar-expand\ntable-responsive-md     md:table-responsive\nsticky-md-top           md:sticky-top\noffcanvas-md            md:drawer\nmodal-fullscreen-sm-down   sm-down:dialog-fullscreen"
+			},
+			"b. Renamed Components": {
+				"description": "Same idea, new names",
+				"code": "v5                      v6\nModal        .modal          Dialog   .dialog   (native <dialog>)\nOffcanvas    .offcanvas      Drawer   .drawer   (native <dialog>)\nDropdown     .dropdown-menu  Menu     .menu\n             .dropdown-item           .menu-item\n\ndata-bs-toggle=\"modal\"       data-bs-toggle=\"dialog\"\ndata-bs-toggle=\"offcanvas\"   data-bs-toggle=\"drawer\"\ndata-bs-toggle=\"dropdown\"    data-bs-toggle=\"menu\"\n\nEvents: show.bs.modal  ->  show.bs.dialog"
+			},
+			"c. Renamed Classes": {
+				"description": "The ones you will type wrong at first",
+				"code": "v5                      v6\nbtn btn-primary         btn-solid theme-primary\nbtn btn-outline-primary btn-outline theme-primary\nalert alert-danger      alert theme-danger\nbadge bg-primary        badge theme-primary\ntable-primary           theme-primary\ntext-primary            fg-primary\nform-select             form-control   (on the <select>)\nform-check-input        check / radio\nform-switch             switch\nneeds-validation        data-bs-validate   (on the <form>)\nxxl                     2xl\nclearfix                d-flow-root\nlead                    fs-lg   (closest match)\ndisplay-4               fs-5xl fw-light   (closest match)"
+			},
+			"d. Spacing Scale Trap": {
+				"description": "13 steps (0 to 12): the same number no longer gives the same size",
+				"code": "Class   v5        v6\np-1     .25rem    .25rem\np-2     .5rem     .375rem\np-3     1rem      .5rem\np-4     1.5rem    .75rem\np-5     3rem      1rem\n\nTo keep the v5 size:\nv5 p-2 -> v6 p-3\nv5 p-3 -> v6 p-5\nv5 p-4 -> v6 p-7\nv5 p-5 -> v6 p-12"
+			},
+			"e. JavaScript": {
+				"description": "What breaks when upgrading",
+				"code": "- No global \"bootstrap\" object: import what you use\n- No UMD bundle: <script type=\"module\"> is required\n- Popper is replaced by Floating UI (included in the bundle)\n- jQuery support removed\n- Tooltips and popovers now initialize themselves\n- Toasts still have to be initialized by hand"
+			},
+			"f. Browser Support": {
+				"description": "Minimum versions for alpha 2",
+				"code": "Chrome / Edge   138\nFirefox         147\nSafari          26  (macOS and iOS)"
+			}
+		},
+		"03/ Breakpoints and Containers": {
+			"a. Breakpoints": {
+				"description": "Mobile first: a class applies from its breakpoint up",
+				"code": "Prefix   From       Container width\n(none)   0          100%\nsm:      576px      540px\nmd:      768px      720px\nlg:      1024px     960px     (was 992px in v5)\nxl:      1280px     1200px    (was 1200px in v5)\n2xl:     1536px     1440px    (was xxl, 1400px)\n\n<div class=\"d-none lg:d-block\">Visible from lg up</div>\n<div class=\"lg:d-none\">Hidden from lg up</div>"
+			},
+			"b. Containers": {
+				"description": "Fixed, fluid, or fluid until a breakpoint",
+				"code": "<div class=\"container\">Max-width at each breakpoint</div>\n<div class=\"container-fluid\">Always 100%</div>\n<div class=\"md:container\">100% until md, then fixed</div>"
+			},
+			"c. State Prefixes": {
+				"description": "In the published CSS, hover: only covers links and underlines",
+				"code": "<a class=\"link-60 hover:link-100\" href=\"#\">Fades in on hover</a>\n<a class=\"underline-opacity-20 hover:underline-opacity-100\" href=\"#\">Underline on hover</a>\n\nNote: the migration guide lists print:d-none, but the alpha 2 CSS has no print: classes."
+			},
+			"d. Container Queries": {
+				"description": "Some components respond to their parent, not the screen",
+				"code": "<div class=\"contains-inline\">\n  <ol class=\"stepper sm:stepper-horizontal\">\n    <li class=\"stepper-item active\">Cart</li>\n    <li class=\"stepper-item\">Payment</li>\n  </ol>\n</div>"
+			}
+		},
+		"04/ Grid": {
+			"a. Rows and Columns": {
+				"description": "12 columns, flexbox",
+				"code": "<div class=\"container\">\n  <div class=\"row\">\n    <div class=\"col\">Equal width</div>\n    <div class=\"col-6\">6 of 12</div>\n    <div class=\"col-auto\">Fits its content</div>\n  </div>\n</div>"
+			},
+			"b. Responsive Columns": {
+				"description": "Stacked on mobile, side by side from md",
+				"code": "<div class=\"row\">\n  <div class=\"col-12 md:col-8\">Main</div>\n  <div class=\"col-12 md:col-4\">Sidebar</div>\n</div>"
+			},
+			"c. Row Columns": {
+				"description": "Set the number of columns on the row",
+				"code": "<div class=\"row row-cols-1 sm:row-cols-2 lg:row-cols-4 g-4\">\n  <div class=\"col\">1</div>\n  <div class=\"col\">2</div>\n  <div class=\"col\">3</div>\n  <div class=\"col\">4</div>\n</div>"
+			},
+			"d. Gutters": {
+				"description": "Native CSS gap: no more negative margins. Use g-*, not gap-*, on a row",
+				"code": "<div class=\"row g-3\">Both directions</div>\n<div class=\"row gx-5\">Horizontal only</div>\n<div class=\"row gy-5\">Vertical only</div>\n<div class=\"row g-0\">None</div>\n<div class=\"row g-2 lg:g-5\">Responsive</div>"
+			},
+			"e. Alignment, Offset and Order": {
+				"description": "On the row or on one column",
+				"code": "<div class=\"row justify-content-center align-items-center\">\n  <div class=\"col-4\">Centered</div>\n</div>\n\n<div class=\"row\">\n  <div class=\"md:col-6 md:offset-3\">Pushed by 3 columns</div>\n</div>\n\n<div class=\"row\">\n  <div class=\"col order-last\">First in HTML, last on screen</div>\n  <div class=\"col order-first\">Last in HTML, first on screen</div>\n</div>"
+			},
+			"f. CSS Grid": {
+				"description": "Second grid system, enabled by default in v6",
+				"code": "<div class=\"grid\">\n  <div class=\"g-col-12 md:g-col-4\">4 of 12</div>\n  <div class=\"g-col-12 md:g-col-8\">8 of 12</div>\n</div>\n\n<div class=\"grid\">\n  <div class=\"g-col-4 g-start-6\">Starts at column 6</div>\n</div>"
+			},
+			"g. CSS Grid by Column Count": {
+				"description": "No need for a class on each child",
+				"code": "<div class=\"grid grid-cols-1 md:grid-cols-3 gap-5\">\n  <div>1</div>\n  <div>2</div>\n  <div>3</div>\n  <div class=\"grid-cols-fill\">Full width</div>\n</div>"
+			}
+		},
+		"05/ Theme Colors": {
+			"a. How theme-* Works": {
+				"description": "One class sets the color, the component decides how to use it",
+				"code": "theme-primary    theme-accent     theme-success   theme-danger\ntheme-warning    theme-info       theme-inverse   theme-secondary\n\n<div class=\"alert theme-success\" role=\"alert\"><p>Saved!</p></div>\n<span class=\"badge theme-danger\">4</span>\n<button type=\"button\" class=\"btn-solid theme-accent\">Accent</button>"
+			},
+			"b. On Any Element": {
+				"description": "Combine theme-* with a pairing",
+				"code": "<div class=\"theme-primary theme-contrast p-5\">Solid background</div>\n<div class=\"theme-primary theme-subtle p-5\">Very light background</div>\n<div class=\"theme-primary theme-muted p-5\">Light background</div>\n<div class=\"theme-primary theme-subtle theme-border border p-5\">With border</div>\n\n<div class=\"theme-primary\">\n  <span class=\"badge theme-reset\">Back to default</span>\n</div>"
+			},
+			"c. Text Color": {
+				"description": "fg-* replaces text-*",
+				"code": "<p class=\"fg-primary\">Theme color</p>\n<p class=\"fg-emphasis-primary\">Stronger</p>\n<p class=\"bg-primary fg-contrast-primary\">Readable on bg-primary</p>\n<p class=\"fg-primary fg-opacity-50\">50% opacity</p>\n\n<!-- Neutral levels -->\n<p class=\"fg-1\">1</p>\n<p class=\"fg-2\">2</p>\n<p class=\"fg-3\">3</p>\n<p class=\"fg-4\">4</p>"
+			},
+			"d. Background": {
+				"description": "Solid, muted, subtle and neutral",
+				"code": "<div class=\"bg-primary\">Solid</div>\n<div class=\"bg-muted-primary\">Muted</div>\n<div class=\"bg-subtle-primary\">Subtle</div>\n<div class=\"bg-primary bg-opacity-50\">50% opacity</div>\n<div class=\"bg-primary bg-gradient\">Gradient</div>\n\n<!-- Neutral levels -->\n<div class=\"bg-body\">Page background</div>\n<div class=\"bg-1\">1</div>\n<div class=\"bg-2\">2</div>"
+			}
+		},
+		"06/ Dark Mode": {
+			"a. Choose a Mode": {
+				"description": "By default the page follows the system preference",
+				"code": "<!-- Whole page -->\n<html lang=\"en\" data-bs-theme=\"dark\">\n\n<!-- One part only -->\n<div data-bs-theme=\"light\">\n  <div class=\"card card-body\">Always light</div>\n</div>"
+			},
+			"b. Toggle Button": {
+				"description": "Switch and remember the choice",
+				"code": "const root = document.documentElement\nconst saved = localStorage.getItem('theme')\nif (saved) root.dataset.bsTheme = saved\n\ndocument.querySelector('#toggle').addEventListener('click', () => {\n  const next = root.dataset.bsTheme === 'dark' ? 'light' : 'dark'\n  root.dataset.bsTheme = next\n  localStorage.setItem('theme', next)\n})"
+			},
+			"c. Your Own Colors": {
+				"description": "light-dark() gives both values at once",
+				"code": ":root {\n  --my-surface: light-dark(#ffffff, #1e1e2e);\n}\n\n.panel {\n  background: var(--my-surface);\n  color: var(--bs-fg-body);\n  border: 1px solid var(--bs-border-color);\n}"
+			}
+		},
+		"07/ Buttons": {
+			"a. Variants": {
+				"description": "A style class plus a theme class",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\">Solid</button>\n<button type=\"button\" class=\"btn-outline theme-primary\">Outline</button>\n<button type=\"button\" class=\"btn-subtle theme-primary\">Subtle</button>\n<button type=\"button\" class=\"btn-text theme-primary\">Text</button>\n<button type=\"button\" class=\"btn btn-link\">Link</button>\n<button type=\"button\" class=\"btn-solid btn-styled theme-primary\">Gradient and shadow</button>"
+			},
+			"b. Sizes and States": {
+				"description": "Four sizes, plus disabled",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary btn-xs\">Extra small</button>\n<button type=\"button\" class=\"btn-solid theme-primary btn-sm\">Small</button>\n<button type=\"button\" class=\"btn-solid theme-primary\">Default</button>\n<button type=\"button\" class=\"btn-solid theme-primary btn-lg\">Large</button>\n\n<button type=\"button\" class=\"btn-solid theme-primary\" disabled>Disabled</button>\n<a class=\"btn-solid theme-primary disabled\" aria-disabled=\"true\">Disabled link</a>"
+			},
+			"c. Icon Button": {
+				"description": "Square, always with an aria-label",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary btn-icon\" aria-label=\"Confirm\">\n  <svg class=\"bi\" width=\"16\" height=\"16\" aria-hidden=\"true\"><use href=\"#check\" /></svg>\n</button>"
+			},
+			"d. Toggle Buttons": {
+				"description": "btn-check now goes on the label, with the input inside",
+				"code": "<label class=\"btn-check btn-outline theme-primary\">\n  <input type=\"checkbox\"> Bold\n</label>\n\n<div class=\"btn-group\" role=\"group\" aria-label=\"Alignment\">\n  <label class=\"btn-check btn-outline theme-secondary\">\n    <input type=\"radio\" name=\"align\" checked> Left\n  </label>\n  <label class=\"btn-check btn-outline theme-secondary\">\n    <input type=\"radio\" name=\"align\"> Right\n  </label>\n</div>"
+			},
+			"e. Button Group": {
+				"description": "Horizontal, vertical, with dividers",
+				"code": "<div class=\"btn-group btn-group-divider\" role=\"group\" aria-label=\"Example\">\n  <button type=\"button\" class=\"btn-solid theme-primary\">Left</button>\n  <button type=\"button\" class=\"btn-solid theme-primary\">Middle</button>\n  <button type=\"button\" class=\"btn-solid theme-primary\">Right</button>\n</div>\n\n<div class=\"btn-group-vertical\" role=\"group\" aria-label=\"Vertical example\">\n  <button type=\"button\" class=\"btn-outline theme-secondary\">Top</button>\n  <button type=\"button\" class=\"btn-outline theme-secondary\">Bottom</button>\n</div>"
+			}
+		},
+		"08/ Dialog (ex Modal)": {
+			"a. Basic Dialog": {
+				"description": "Native <dialog>: no more modal-dialog and modal-content wrappers",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"dialog\" data-bs-target=\"#myDialog\">\n  Open\n</button>\n\n<dialog class=\"dialog\" id=\"myDialog\" aria-labelledby=\"myDialogLabel\">\n  <div class=\"dialog-header\">\n    <h1 class=\"dialog-title\" id=\"myDialogLabel\">Title</h1>\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"dialog\" aria-label=\"Close\"></button>\n  </div>\n  <div class=\"dialog-body\">\n    <p>Content</p>\n  </div>\n  <div class=\"dialog-footer\">\n    <button type=\"button\" class=\"btn-solid theme-secondary\" data-bs-dismiss=\"dialog\">Close</button>\n    <button type=\"button\" class=\"btn-solid theme-primary\">Save</button>\n  </div>\n</dialog>"
+			},
+			"b. Sizes": {
+				"description": "Added on the <dialog>",
+				"code": "dialog-sm           280px\ndialog-lg           800px\ndialog-xl           1140px\ndialog-2xl          1440px\ndialog-fullscreen   always fullscreen\n\n<!-- Fullscreen below md only -->\n<dialog class=\"dialog md-down:dialog-fullscreen\" id=\"myDialog\">...</dialog>"
+			},
+			"c. Options": {
+				"description": "Scroll, static backdrop, animation",
+				"code": "<!-- Header and footer stay visible, the body scrolls -->\n<dialog class=\"dialog dialog-scrollable\" id=\"a\">...</dialog>\n\n<!-- Animations -->\n<dialog class=\"dialog dialog-slide-down\" id=\"b\">...</dialog>\n<dialog class=\"dialog dialog-slide-up\" id=\"c\">...</dialog>\n<dialog class=\"dialog dialog-instant\" id=\"d\">...</dialog>\n\n<!-- A click outside does not close it -->\n<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"dialog\" data-bs-target=\"#a\" data-bs-backdrop=\"static\">Open</button>"
+			},
+			"d. Without Bootstrap JavaScript": {
+				"description": "Native invoker commands",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" commandfor=\"myDialog\" command=\"show-modal\">Open</button>\n\n<dialog class=\"dialog\" id=\"myDialog\" aria-label=\"Example\">\n  <div class=\"dialog-body\">Content</div>\n  <div class=\"dialog-footer\">\n    <button type=\"button\" class=\"btn-solid theme-secondary\" commandfor=\"myDialog\" command=\"close\">Close</button>\n  </div>\n</dialog>"
+			}
+		},
+		"09/ Drawer (ex Offcanvas)": {
+			"a. Basic Drawer": {
+				"description": "drawer-start, drawer-end, drawer-top or drawer-bottom",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"drawer\" data-bs-target=\"#myDrawer\" aria-controls=\"myDrawer\">\n  Open\n</button>\n\n<dialog class=\"drawer drawer-start\" id=\"myDrawer\" aria-labelledby=\"myDrawerLabel\">\n  <div class=\"drawer-header\">\n    <h5 class=\"drawer-title\" id=\"myDrawerLabel\">Menu</h5>\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"drawer\" aria-label=\"Close\"></button>\n  </div>\n  <div class=\"drawer-body\">Content</div>\n  <div class=\"drawer-footer\">Actions</div>\n</dialog>"
+			},
+			"b. Variants": {
+				"description": "Responsive, bottom sheet, translucent",
+				"code": "<!-- Drawer below lg, normal content above -->\n<dialog class=\"lg:drawer drawer-end\" id=\"a\">...</dialog>\n\n<!-- Mobile bottom sheet -->\n<dialog class=\"drawer drawer-bottom drawer-sheet\" id=\"b\">...</dialog>\n\n<dialog class=\"drawer drawer-start drawer-translucent\" id=\"c\">...</dialog>\n<dialog class=\"drawer drawer-start drawer-instant\" id=\"d\">...</dialog>"
+			},
+			"c. Scroll and Backdrop": {
+				"description": "Options as data attributes",
+				"code": "<!-- The page still scrolls, no backdrop -->\n<dialog class=\"drawer drawer-start\" data-bs-scroll=\"true\" data-bs-backdrop=\"false\" id=\"a\">...</dialog>\n\n<!-- A click outside does not close it -->\n<dialog class=\"drawer drawer-start\" data-bs-backdrop=\"static\" id=\"b\">...</dialog>"
+			}
+		},
+		"10/ Menu (ex Dropdown)": {
+			"a. Basic Menu": {
+				"description": "No wrapper: the menu follows its button",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"menu\" aria-expanded=\"false\">\n  Menu\n</button>\n<div class=\"menu\">\n  <a class=\"menu-item\" href=\"#\">Action</a>\n  <a class=\"menu-item active\" href=\"#\" aria-current=\"true\">Active</a>\n  <a class=\"menu-item disabled\" aria-disabled=\"true\">Disabled</a>\n  <hr class=\"menu-divider\">\n  <a class=\"menu-item theme-danger\" href=\"#\">Delete</a>\n</div>"
+			},
+			"b. Placement": {
+				"description": "Replaces dropup, dropend and dropstart. Responsive too",
+				"code": "<button type=\"button\" class=\"btn-solid theme-secondary\" data-bs-toggle=\"menu\" data-bs-placement=\"top\" aria-expanded=\"false\">Up</button>\n\n<button type=\"button\" class=\"btn-solid theme-secondary\" data-bs-toggle=\"menu\" data-bs-placement=\"bottom-start md:bottom-end\" aria-expanded=\"false\">Responsive</button>\n\n<!-- Close behavior: true, false, inside or outside -->\n<button type=\"button\" class=\"btn-solid theme-secondary\" data-bs-toggle=\"menu\" data-bs-auto-close=\"outside\" aria-expanded=\"false\">Stays open on inside clicks</button>"
+			},
+			"c. Submenu": {
+				"description": "New in v6, several levels allowed",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"menu\" aria-expanded=\"false\">Menu</button>\n<div class=\"menu\">\n  <a class=\"menu-item\" href=\"#\">Action</a>\n  <div class=\"submenu\">\n    <button class=\"menu-item\" type=\"button\">More</button>\n    <div class=\"menu\">\n      <a class=\"menu-item\" href=\"#\">Sub action</a>\n    </div>\n  </div>\n</div>"
+			},
+			"d. Description": {
+				"description": "Title and small text in one item",
+				"code": "<button class=\"menu-item\" type=\"button\">\n  <span class=\"menu-item-content\">\n    Publish now\n    <small class=\"menu-item-description\">Visible immediately</small>\n  </span>\n</button>"
+			}
+		},
+		"11/ Navbar and Navs": {
+			"a. Responsive Navbar": {
+				"description": "On small screens the links now open in a drawer, not a collapse",
+				"code": "<nav class=\"navbar lg:navbar-expand bg-1\">\n  <div class=\"container-fluid\">\n    <a class=\"navbar-brand\" href=\"#\">Brand</a>\n    <button class=\"btn-icon navbar-toggler\" type=\"button\" data-bs-toggle=\"drawer\" data-bs-target=\"#nav\" aria-controls=\"nav\" aria-label=\"Toggle navigation\">\n      <span class=\"navbar-toggler-icon\" aria-hidden=\"true\"></span>\n    </button>\n    <dialog class=\"drawer drawer-end\" id=\"nav\" aria-labelledby=\"navLabel\">\n      <div class=\"drawer-header\">\n        <h5 class=\"drawer-title\" id=\"navLabel\">Menu</h5>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"drawer\" aria-label=\"Close\"></button>\n      </div>\n      <div class=\"drawer-body\">\n        <ul class=\"nav navbar-nav me-auto\">\n          <li class=\"nav-item\"><a class=\"nav-link active\" aria-current=\"page\" href=\"#\">Home</a></li>\n          <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Pricing</a></li>\n        </ul>\n      </div>\n    </dialog>\n  </div>\n</nav>"
+			},
+			"b. Nav Styles": {
+				"description": "Change one class",
+				"code": "<ul class=\"nav nav-tabs\">\n  <li class=\"nav-item\"><a class=\"nav-link active\" aria-current=\"page\" href=\"#\">Active</a></li>\n  <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Link</a></li>\n</ul>\n\nOther styles: nav-pills, nav-pills nav-pills-vertical, nav-underline\nWidth: nav-fill, nav-justified"
+			},
+			"c. Tabs": {
+				"description": "With data-bs-toggle=\"tab\"",
+				"code": "<ul class=\"nav nav-tabs\" role=\"tablist\">\n  <li class=\"nav-item\" role=\"presentation\">\n    <button class=\"nav-link active\" id=\"one-tab\" data-bs-toggle=\"tab\" data-bs-target=\"#one\" type=\"button\" role=\"tab\" aria-controls=\"one\" aria-selected=\"true\">One</button>\n  </li>\n  <li class=\"nav-item\" role=\"presentation\">\n    <button class=\"nav-link\" id=\"two-tab\" data-bs-toggle=\"tab\" data-bs-target=\"#two\" type=\"button\" role=\"tab\" aria-controls=\"two\" aria-selected=\"false\">Two</button>\n  </li>\n</ul>\n<div class=\"tab-content\">\n  <div class=\"tab-pane show active\" id=\"one\" role=\"tabpanel\" aria-labelledby=\"one-tab\" tabindex=\"0\">First</div>\n  <div class=\"tab-pane\" id=\"two\" role=\"tabpanel\" aria-labelledby=\"two-tab\" tabindex=\"0\">Second</div>\n</div>"
+			},
+			"d. Nav Overflow": {
+				"description": "New: links that do not fit move into a \"More\" menu",
+				"code": "<div class=\"nav-overflow\" data-bs-toggle=\"nav-overflow\">\n  <ul class=\"nav nav-pills\">\n    <li class=\"nav-item nav-overflow-keep\"><a class=\"nav-link active\" href=\"#\">Always visible</a></li>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Products</a></li>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">Services</a></li>\n  </ul>\n</div>"
+			},
+			"e. Breadcrumb": {
+				"description": "Dividers are now real elements",
+				"code": "<nav aria-label=\"breadcrumb\">\n  <ol class=\"breadcrumb\">\n    <li class=\"breadcrumb-item\"><a class=\"breadcrumb-link\" href=\"#\">Home</a></li>\n    <li class=\"breadcrumb-divider\"></li>\n    <li class=\"breadcrumb-item\" aria-current=\"page\"><a class=\"breadcrumb-link active\" href=\"#\">Data</a></li>\n  </ol>\n</nav>"
+			},
+			"f. Pagination": {
+				"description": "Add pagination-sm or pagination-lg for size",
+				"code": "<nav aria-label=\"Pages\">\n  <ul class=\"pagination\">\n    <li class=\"page-item disabled\"><a class=\"page-link\">Previous</a></li>\n    <li class=\"page-item active\"><a class=\"page-link\" href=\"#\" aria-current=\"page\">1</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"#\">2</a></li>\n    <li class=\"page-item\"><a class=\"page-link\" href=\"#\">Next</a></li>\n  </ul>\n</nav>"
+			}
+		},
+		"12/ Accordion and Collapse": {
+			"a. Accordion": {
+				"description": "Native <details>: the same name means one open at a time, no JavaScript",
+				"code": "<div class=\"accordion\">\n  <details class=\"accordion-item\" name=\"faq\" open>\n    <summary class=\"accordion-header\">\n      Question 1\n      <svg class=\"accordion-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 5 6 6 6-6\"/></svg>\n    </summary>\n    <div class=\"accordion-body\">Answer 1</div>\n  </details>\n  <details class=\"accordion-item\" name=\"faq\">\n    <summary class=\"accordion-header\">\n      Question 2\n      <svg class=\"accordion-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 5 6 6 6-6\"/></svg>\n    </summary>\n    <div class=\"accordion-body\">Answer 2</div>\n  </details>\n</div>"
+			},
+			"b. Accordion Variants": {
+				"description": "On the .accordion element",
+				"code": "<div class=\"accordion accordion-flush\">No outer border</div>\n<div class=\"accordion accordion-sm\">Compact</div>\n<div class=\"accordion accordion-gap\">Separate cards</div>\n<div class=\"accordion theme-primary\">Colored</div>\n\nRemove the name attribute to let several items stay open."
+			},
+			"c. Collapse": {
+				"description": "Show and hide any block",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"collapse\" data-bs-target=\"#more\" aria-expanded=\"false\" aria-controls=\"more\">\n  Show more\n</button>\n<div class=\"collapse\" id=\"more\">\n  <div class=\"card card-body\">Hidden content</div>\n</div>\n\n<!-- Horizontal: collapse-horizontal, with a fixed width inside -->"
+			}
+		},
+		"13/ Cards and Lists": {
+			"a. Card": {
+				"description": "Image, body, header and footer",
+				"code": "<div class=\"card\" style=\"max-width: 20rem;\">\n  <img src=\"...\" class=\"card-img-top\" alt=\"...\">\n  <div class=\"card-body\">\n    <h4 class=\"card-title\">Title</h4>\n    <p class=\"card-subtitle fg-3\">Subtitle</p>\n    <p class=\"card-text\">Some text.</p>\n    <a href=\"#\" class=\"btn-solid theme-primary\">Go</a>\n  </div>\n  <div class=\"card-footer fg-3\">2 days ago</div>\n</div>"
+			},
+			"b. Card Variants": {
+				"description": "Horizontal, themed, translucent",
+				"code": "<!-- Horizontal -->\n<div class=\"card card-row\">\n  <img src=\"...\" class=\"card-img-start\" alt=\"...\">\n  <div class=\"card-body\">Text on the right</div>\n</div>\n\n<div class=\"card card-body theme-primary\">Solid color</div>\n<div class=\"card card-body card-subtle theme-primary\">Light color</div>\n<div class=\"card card-body card-translucent\">Frosted glass</div>\n\n<!-- Lifts on hover -->\n<a href=\"#\" class=\"card card-body hover-lift text-decoration-none\">Clickable card</a>"
+			},
+			"c. List Group": {
+				"description": "Lists, links, numbers",
+				"code": "<ul class=\"list-group\">\n  <li class=\"list-group-item active\" aria-current=\"true\">Active</li>\n  <li class=\"list-group-item\">Item</li>\n</ul>\n\n<div class=\"list-group\">\n  <a href=\"#\" class=\"list-group-item list-group-item-action\">Link</a>\n</div>\n\nOn the list: list-group-flush, list-group-numbered, list-group-horizontal, md:list-group-horizontal"
+			},
+			"d. Table": {
+				"description": "Themes replace table-primary and friends",
+				"code": "<div class=\"table-responsive\">\n  <table class=\"table table-striped table-hover\">\n    <thead>\n      <tr><th scope=\"col\">Name</th><th scope=\"col\">Status</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>One</td><td>OK</td></tr>\n      <tr class=\"theme-danger\"><td>Two</td><td>Error</td></tr>\n    </tbody>\n  </table>\n</div>\n\nAlso: table-sm, table-bordered, table-borderless, table-striped-columns\nRounded like a card: wrap the table in <div class=\"table-card\">"
+			},
+			"e. Stepper": {
+				"description": "New: steps of a process",
+				"code": "<ol class=\"stepper stepper-horizontal\">\n  <li class=\"stepper-item active\">Account</li>\n  <li class=\"stepper-item active\">Email</li>\n  <li class=\"stepper-item\">Profile</li>\n</ol>"
+			}
+		},
+		"14/ Badges, Chips and Avatars": {
+			"a. Badge": {
+				"description": "Solid, subtle, outline",
+				"code": "<span class=\"badge theme-primary\">New</span>\n<span class=\"badge badge-subtle theme-primary\">New</span>\n<span class=\"badge badge-outline theme-primary\">New</span>\n<span class=\"badge theme-danger rounded-pill\">99+</span>"
+			},
+			"b. Chip": {
+				"description": "New: tags and values, active or removable",
+				"code": "<span class=\"chip\">Tag</span>\n<span class=\"chip theme-primary active\">Active</span>\n<button type=\"button\" class=\"chip theme-success\">Clickable</button>\n<span class=\"chip\">\n  <img src=\"...\" class=\"chip-img\" width=\"16\" height=\"16\" alt=\"\">\n  With avatar\n</span>"
+			},
+			"c. Avatar": {
+				"description": "New: image or initials, with status",
+				"code": "<span class=\"avatar\">\n  <img class=\"avatar-img\" src=\"...\" alt=\"Name\">\n  <span class=\"avatar-status status-online\" role=\"img\" aria-label=\"Online\"></span>\n</span>\n\n<span class=\"avatar theme-primary\">AB</span>\n<span class=\"avatar avatar-subtle theme-primary\">AB</span>\n\nSizes: avatar-xs, avatar-sm, avatar-lg, avatar-xl\nGroup: <div class=\"avatar-stack\">...</div>"
+			}
+		},
+		"15/ Feedback": {
+			"a. Alert": {
+				"description": "Text goes in a <p>. It fades out by itself when closed",
+				"code": "<div class=\"alert theme-warning\" role=\"alert\">\n  <p>Check the fields below.</p>\n  <button type=\"button\" class=\"btn-close ms-auto\" data-bs-dismiss=\"alert\" aria-label=\"Close\"></button>\n</div>"
+			},
+			"b. Toast": {
+				"description": "Must be shown with JavaScript",
+				"code": "<div class=\"toast-container position-fixed bottom-0 end-0 p-3\">\n  <div class=\"toast\" id=\"myToast\" role=\"alert\" aria-live=\"assertive\" aria-atomic=\"true\">\n    <div class=\"toast-header\">\n      <strong class=\"me-auto\">App</strong>\n      <small>Just now</small>\n      <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"toast\" aria-label=\"Close\"></button>\n    </div>\n    <div class=\"toast-body\">Saved!</div>\n  </div>\n</div>\n\n<script type=\"module\">\n  import { Toast } from 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js'\n  Toast.getOrCreateInstance('#myToast').show()\n</script>"
+			},
+			"c. Tooltip and Popover": {
+				"description": "Nothing to initialize any more",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"tooltip\" data-bs-title=\"Short text\">Tooltip</button>\n\n<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"popover\" data-bs-title=\"Title\" data-bs-content=\"Longer text\">Popover</button>\n\n<!-- Placement, responsive if needed -->\n<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"tooltip\" data-bs-placement=\"top md:right\" data-bs-title=\"Text\">Right from md</button>"
+			},
+			"d. Progress": {
+				"description": "The role goes on the outer element",
+				"code": "<div class=\"progress\" role=\"progressbar\" aria-label=\"Upload\" aria-valuenow=\"25\" aria-valuemin=\"0\" aria-valuemax=\"100\">\n  <div class=\"progress-bar theme-success\" style=\"width: 25%\">25%</div>\n</div>\n\nOn the bar: progress-bar-striped, progress-bar-animated"
+			},
+			"e. Spinner and Placeholder": {
+				"description": "Loading states",
+				"code": "<div class=\"spinner-border fg-primary\" role=\"status\">\n  <span class=\"visually-hidden\">Loading...</span>\n</div>\n<div class=\"spinner-grow spinner-sm\" role=\"status\">\n  <span class=\"visually-hidden\">Loading...</span>\n</div>\n\n<p class=\"placeholder-wave\" aria-hidden=\"true\">\n  <span class=\"placeholder col-8\"></span>\n  <span class=\"placeholder col-5\"></span>\n</p>"
+			}
+		},
+		"16/ Carousel": {
+			"a. Basic Carousel": {
+				"description": "Controls now sit under or above the slides by default",
+				"code": "<div id=\"myCarousel\" class=\"carousel slide\">\n  <div class=\"carousel-inner\">\n    <div class=\"carousel-item active\"><img src=\"...\" class=\"d-block w-100\" alt=\"...\"></div>\n    <div class=\"carousel-item\"><img src=\"...\" class=\"d-block w-100\" alt=\"...\"></div>\n  </div>\n  <div>\n    <button class=\"btn-icon btn-sm\" type=\"button\" data-bs-target=\"#myCarousel\" data-bs-slide=\"prev\">\n      <span class=\"carousel-icon-prev\" aria-hidden=\"true\"></span>\n      <span class=\"visually-hidden\">Previous</span>\n    </button>\n    <button class=\"btn-icon btn-sm\" type=\"button\" data-bs-target=\"#myCarousel\" data-bs-slide=\"next\">\n      <span class=\"carousel-icon-next\" aria-hidden=\"true\"></span>\n      <span class=\"visually-hidden\">Next</span>\n    </button>\n  </div>\n</div>"
+			},
+			"b. Options": {
+				"description": "Autoplay, end behavior, several slides at once",
+				"code": "<div class=\"carousel slide\" data-bs-autoplay=\"true\" data-bs-interval=\"4000\">...</div>\n\n<!-- At the ends: stop, wrap or loop -->\n<div class=\"carousel slide\" data-bs-ends=\"loop\">...</div>\n\n<!-- 3 slides visible -->\n<div class=\"carousel slide\" data-bs-ends=\"stop\" style=\"--bs-carousel-items: 3; --bs-carousel-items-gap: 1rem;\">...</div>\n\n<div class=\"carousel carousel-fade slide\">...</div>"
+			}
+		},
+		"17/ Forms": {
+			"a. Field": {
+				"description": "form-field handles the spacing between label, control and help",
+				"code": "<div class=\"form-field\">\n  <label for=\"email\" class=\"form-label\">Email</label>\n  <input type=\"email\" class=\"form-control\" id=\"email\" placeholder=\"name@example.com\">\n  <div class=\"form-text\">Never shared.</div>\n</div>"
+			},
+			"b. Select, Textarea and Sizes": {
+				"description": "form-control everywhere, form-select is gone",
+				"code": "<select class=\"form-control\" aria-label=\"Country\">\n  <option selected>Choose one...</option>\n  <option value=\"fr\">France</option>\n</select>\n\n<textarea class=\"form-control\" rows=\"4\" aria-label=\"Message\"></textarea>\n\n<input class=\"form-control form-control-sm\" type=\"text\" aria-label=\"Small\">\n<input class=\"form-control form-control-lg\" type=\"text\" aria-label=\"Large\">\n<input class=\"form-control form-control-color\" type=\"color\" aria-label=\"Color\">"
+			},
+			"c. Checkbox, Radio and Switch": {
+				"description": "The class goes directly on the input (except the switch)",
+				"code": "<div class=\"form-field\">\n  <input type=\"checkbox\" id=\"terms\" class=\"check\">\n  <label for=\"terms\">I agree</label>\n</div>\n\n<div class=\"form-field\">\n  <input type=\"radio\" id=\"planA\" name=\"plan\" class=\"radio\">\n  <label for=\"planA\">Plan A</label>\n</div>\n\n<div class=\"form-field\">\n  <div class=\"switch\">\n    <input type=\"checkbox\" id=\"notify\" role=\"switch\" switch>\n  </div>\n  <label for=\"notify\">Notifications</label>\n</div>\n\nSizes: check-sm, check-lg, radio-sm, radio-lg, switch-sm, switch-lg"
+			},
+			"d. Input Group and Adornments": {
+				"description": "Text or icon beside the input, or inside it",
+				"code": "<!-- Beside -->\n<div class=\"input-group\">\n  <span class=\"input-group-text\">https://</span>\n  <input type=\"text\" class=\"form-control\" aria-label=\"Site\">\n  <button class=\"btn-outline theme-secondary input-group-btn\" type=\"button\">Go</button>\n</div>\n\n<!-- Inside (new) -->\n<label class=\"form-control form-adorn\">\n  <span class=\"form-adorn-text\" aria-hidden=\"true\">$</span>\n  <input type=\"text\" class=\"form-ghost\" placeholder=\"0.00\">\n</label>"
+			},
+			"e. Floating Label": {
+				"description": "The label now comes before the input",
+				"code": "<div class=\"form-floating\">\n  <label for=\"name\">Name</label>\n  <input type=\"text\" class=\"form-control\" id=\"name\" placeholder=\"Name\">\n</div>"
+			},
+			"f. Range": {
+				"description": "Wrapper required, value bubble optional",
+				"code": "<label for=\"volume\" class=\"form-label\">Volume</label>\n<div class=\"form-range\" data-bs-bubble>\n  <input type=\"range\" class=\"form-range-input\" min=\"0\" max=\"100\" value=\"40\" id=\"volume\">\n</div>"
+			},
+			"g. Validation": {
+				"description": "Errors appear only after the user has touched the field",
+				"code": "<form data-bs-validate novalidate>\n  <div class=\"form-field\">\n    <label for=\"user\" class=\"form-label\">Name</label>\n    <input type=\"text\" class=\"form-control\" id=\"user\" required aria-describedby=\"userError\">\n    <div id=\"userError\" class=\"invalid-feedback\">Name is required</div>\n  </div>\n  <button type=\"submit\" class=\"btn-solid theme-primary\">Send</button>\n</form>\n\n<!-- Green style for valid fields too: data-bs-validate=\"valid\" -->\n<!-- Server side: add is-invalid or is-valid on the input -->"
+			}
+		},
+		"18/ New Form Components": {
+			"a. Combobox": {
+				"description": "Searchable select, one or several values",
+				"code": "<label class=\"form-label\" for=\"lang\">Language</label>\n<div class=\"combobox\" data-bs-toggle=\"combobox\" data-bs-name=\"language\">\n  <input class=\"form-control combobox-input\" id=\"lang\" placeholder=\"Choose...\">\n</div>\n<div class=\"menu\" aria-label=\"Languages\">\n  <button class=\"menu-item\" type=\"button\" data-bs-value=\"en\">English</button>\n  <button class=\"menu-item\" type=\"button\" data-bs-value=\"fr\">French</button>\n</div>\n\nSeveral values: data-bs-multiple=\"true\" (with .combobox-control and a .form-ghost input)\nFree text: data-bs-allow-custom=\"true\""
+			},
+			"b. Datepicker": {
+				"description": "One date, several dates or a range",
+				"code": "<input type=\"text\" class=\"form-control\" data-bs-toggle=\"datepicker\" autocomplete=\"off\" placeholder=\"Select a date...\" aria-label=\"Date\">\n\n<!-- Always visible, range on two months -->\n<div data-bs-toggle=\"datepicker\" data-bs-inline=\"true\" data-bs-selection-mode=\"multiple-ranged\" data-bs-display-months-count=\"2\"></div>\n\n<!-- Week starts on Monday: data-bs-first-weekday=\"1\" -->"
+			},
+			"c. One-Time Code": {
+				"description": "A single input drawn as separate boxes",
+				"code": "<div class=\"otp otp-connected\" data-bs-otp data-bs-groups=\"[3,3]\">\n  <input type=\"text\" class=\"otp-input\" maxlength=\"6\" inputmode=\"numeric\" autocomplete=\"one-time-code\" aria-label=\"Verification code\">\n</div>"
+			},
+			"d. Password Strength": {
+				"description": "Next to the password field",
+				"code": "<div>\n  <label for=\"pwd\" class=\"form-label\">Password</label>\n  <input type=\"password\" class=\"form-control\" id=\"pwd\">\n  <div class=\"strength\" data-bs-strength>\n    <div class=\"strength-segment\"></div>\n    <div class=\"strength-segment\"></div>\n    <div class=\"strength-segment\"></div>\n    <div class=\"strength-segment\"></div>\n  </div>\n  <span class=\"strength-text\"></span>\n</div>"
+			}
+		},
+		"19/ Utilities": {
+			"a. Spacing": {
+				"description": "m or p + side + 0 to 12",
+				"code": "Sides: t (top)  b (bottom)  s (start)  e (end)  x  y\n\n0     0          7     1.5rem\n1     .25rem     8     1.75rem\n2     .375rem    9     2rem\n3     .5rem      10    2.25rem\n4     .75rem     11    2.5rem\n5     1rem       12    3rem\n6     1.25rem    auto  (margins only)\n\n<div class=\"p-5 mt-3 md:mt-9 mx-auto\">...</div>\n<div class=\"d-flex gap-4\">Gap between children</div>\n<div class=\"space-y-3\">Margin between children</div>"
+			},
+			"b. Display and Flex": {
+				"description": "Same names as v5, with prefixes",
+				"code": "<div class=\"d-flex flex-column md:flex-row justify-content-between align-items-center gap-3\">\n  <div class=\"flex-grow-1\">Grows</div>\n  <div class=\"flex-shrink-0\">Never shrinks</div>\n  <div class=\"ms-auto\">Pushed to the end</div>\n</div>\n\n<div class=\"vstack gap-2\">Vertical stack</div>\n<div class=\"hstack gap-2\">Horizontal stack</div>\n\nDisplay: d-none d-block d-inline-block d-flex d-grid d-contents d-flow-root"
+			},
+			"c. Text": {
+				"description": "fs-* sets the size, text-* sets size and line height",
+				"code": "fs-xs  .75rem     fs-xl   1.5 to 1.75rem\nfs-sm  .875rem    fs-2xl  1.75 to 2rem\nfs-md  1rem       fs-3xl  2 to 2.5rem\nfs-lg  1.125 to 1.25rem   ... up to fs-6xl\n\n<p class=\"text-lg fw-semibold\">Size, line height, weight</p>\n<p class=\"text-center text-uppercase\">Centered, uppercase</p>\n<p class=\"text-truncate\">Cut with an ellipsis...</p>\n<h2 class=\"text-balance\">Balanced lines</h2>\n<p class=\"font-monospace\">Monospace</p>\n\nWeights: fw-light fw-normal fw-medium fw-semibold fw-bold"
+			},
+			"d. Borders and Radius": {
+				"description": "Ten radius sizes, 0 to 9",
+				"code": "<div class=\"border\">All sides</div>\n<div class=\"border-top border-3 border-primary\">Top, 3px, primary</div>\n<div class=\"divide-y\">Lines between children</div>\n\nrounded      .5rem (same as rounded-5)\nrounded-1    .125rem\nrounded-3    .25rem\nrounded-7    .75rem\nrounded-9    1rem\nrounded-circle, rounded-pill\nrounded-top, rounded-end, rounded-bottom, rounded-start"
+			},
+			"e. Size": {
+				"description": "Trap: w-1 to w-12 are rem, not columns or percentages",
+				"code": "<div class=\"w-100\">100%</div>\n<div class=\"w-50\">50%</div>\n<div class=\"w-12\">12rem</div>\n<div class=\"w-fit\">Fits its content</div>\n<div class=\"h-100\">Full height of the parent</div>\n<div class=\"vh-100\">Full screen height</div>\n<div class=\"dvh-100\">Same, without the mobile browser bar problem</div>\n<div class=\"min-w-0\">Lets a flex child shrink</div>\n<img src=\"...\" class=\"ratio-16x9 object-fit-cover w-100\" alt=\"...\">"
+			},
+			"f. Position and Shadow": {
+				"description": "Placement, layers, depth",
+				"code": "<div class=\"position-relative\">\n  <span class=\"position-absolute top-0 start-100 translate-middle badge theme-danger\">4</span>\n</div>\n\n<div class=\"sticky-top\">Sticks while scrolling</div>\n<div class=\"fixed-bottom\">Fixed at the bottom</div>\n<div class=\"z-3\">In front</div>\n\n<div class=\"shadow-sm\">Small</div>\n<div class=\"shadow\">Default</div>\n<div class=\"shadow-xl shadow-primary\">Large and colored</div>"
+			},
+			"g. Helpers and Motion": {
+				"description": "Small useful classes",
+				"code": "<span class=\"visually-hidden\">For screen readers only</span>\n<a class=\"visually-hidden-focusable\" href=\"#main\">Skip to content</a>\n<a href=\"#\" class=\"stretched-link\">Makes the whole card clickable</a>\n<div class=\"hover-lift\">Lifts on hover</div>\n<div class=\"vr\"></div>\n\n<div class=\"animation-shake\">Shakes (error)</div>\n<div class=\"animation-pop\">Pops (new item)</div>\n<div class=\"transition-none\">No transition</div>"
+			},
+			"h. Images and Long Text": {
+				"description": "Responsive image and article styles",
+				"code": "<img src=\"...\" class=\"img-fluid\" alt=\"...\">\n<img src=\"...\" class=\"img-thumbnail\" alt=\"...\">\n\n<!-- Markdown or CMS content: spacing and sizes are handled for you -->\n<article class=\"prose\">\n  <h2>Title</h2>\n  <p>Text...</p>\n</article>"
+			}
+		},
+		"20/ JavaScript": {
+			"a. Get an Instance": {
+				"description": "Import first: there is no global object",
+				"code": "import { Dialog } from 'bootstrap'\n\nconst dialog = Dialog.getOrCreateInstance('#myDialog')\ndialog.show()\ndialog.hide()\n\n// With options\nconst strict = new Dialog('#other', { backdrop: 'static', keyboard: false })"
+			},
+			"b. Events": {
+				"description": "show and hide can be cancelled, shown and hidden come after the animation",
+				"code": "const el = document.querySelector('#myDialog')\n\nel.addEventListener('show.bs.dialog', event => {\n  if (notReady) event.preventDefault()\n})\n\nel.addEventListener('hidden.bs.dialog', () => {\n  // The dialog is fully closed\n})"
+			},
+			"c. Wait for the Animation": {
+				"description": "New: methods return a promise",
+				"code": "import { Drawer } from 'bootstrap'\n\nconst drawer = Drawer.getOrCreateInstance('#myDrawer')\nawait drawer.hide()\n// The drawer is closed here"
+			},
+			"d. Available Plugins": {
+				"description": "Everything the package exports",
+				"code": "Alert, Button, Carousel, Collapse, Combobox, Datepicker, Dialog, Drawer, Menu, NavOverflow, OtpInput, Popover, Range, ScrollSpy, Strength, Tab, Toast, Toggler, Tooltip"
+			},
+			"e. Toggler": {
+				"description": "New: toggle a class or attribute without writing JavaScript",
+				"code": "<button type=\"button\" class=\"btn-solid theme-primary\" data-bs-toggle=\"toggler\" data-bs-target=\"#box\">Toggle</button>\n<div id=\"box\" data-bs-value=\"bg-2\" data-bs-attribute=\"class\">Changes background</div>"
+			},
+			"f. Scrollspy": {
+				"description": "Highlights the link of the visible section",
+				"code": "<nav id=\"toc\" class=\"nav nav-pills\">\n  <a class=\"nav-link\" href=\"#intro\">Intro</a>\n  <a class=\"nav-link\" href=\"#usage\">Usage</a>\n</nav>\n\n<div data-bs-spy=\"scroll\" data-bs-target=\"#toc\" data-bs-smooth-scroll=\"true\" class=\"overflow-y-scroll\" style=\"height: 300px\" tabindex=\"0\">\n  <h4 id=\"intro\">Intro</h4>\n  <h4 id=\"usage\">Usage</h4>\n</div>"
+			}
+		},
+		"21/ Customize": {
+			"a. CSS Variables": {
+				"description": "All start with --bs-, on :root or on one component",
+				"code": ":root {\n  --bs-body-font-family: \"Inter\", sans-serif;\n}\n\n.my-alert {\n  --bs-alert-padding-x: 1.5rem;\n  --bs-alert-border-radius: var(--bs-radius-7);\n}\n\n<button type=\"button\" class=\"btn-solid theme-primary\" style=\"--bs-btn-padding-x: 2rem;\">Wide</button>"
+			},
+			"b. Sass Tokens": {
+				"description": "In Sass the variables have no bs- prefix, it is added at build time",
+				"code": "@use \"bootstrap/scss/bootstrap\" with (\n  $root-tokens: (\n    --border-radius: .25rem,\n    --spacer: 1.5rem,\n  )\n);"
+			},
+			"c. Only What You Need": {
+				"description": "Smaller CSS and JavaScript",
+				"code": "// custom.scss\n@forward \"bootstrap/scss/colors\";\n@forward \"bootstrap/scss/root\";\n@forward \"bootstrap/scss/content\";\n@forward \"bootstrap/scss/layout\";\n@forward \"bootstrap/scss/forms\";\n@forward \"bootstrap/scss/buttons\";\n@forward \"bootstrap/scss/card\";\n\n// main.js\nimport Dialog from 'bootstrap/js/dist/dialog'"
+			}
+		}
+	}
+}

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import "Contraste.js" as Contraste
 
 MouseArea {
     id: compact
@@ -78,13 +79,14 @@ MouseArea {
         property real value: 0
         property real valueWidth: 0
         property bool alert: false
+        readonly property color fillColor: Contraste.lisible(alert ? root.accentColor : root.primaryColor, Kirigami.Theme.backgroundColor)
 
         spacing: 3
 
         Kirigami.Icon {
             id: icon
             isMask: true
-            color: parent.alert ? root.accentColor : root.textColor
+            color: Contraste.lisible(parent.alert ? root.accentColor : root.textColor, Kirigami.Theme.backgroundColor, Contraste.ICONE)
             Layout.preferredWidth: root.compactIconSize
             Layout.preferredHeight: root.compactIconSize
         }
@@ -92,7 +94,7 @@ MouseArea {
         PlasmaComponents.Label {
             id: label
             font.pixelSize: root.textFontSize
-            color: parent.alert ? root.accentColor : root.textColor
+            color: Contraste.lisible(parent.alert ? root.accentColor : root.textColor, Kirigami.Theme.backgroundColor)
             horizontalAlignment: Text.AlignRight
             Layout.minimumWidth: parent.valueWidth
         }
@@ -103,13 +105,13 @@ MouseArea {
             Layout.preferredWidth: root.compactBarWidth
             Layout.preferredHeight: 4
             radius: height / 2
-            color: root.tertiaryColor
+            color: Contraste.piste(root.tertiaryColor, Kirigami.Theme.backgroundColor, stat.fillColor)
 
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, stat.value / 100))
                 height: parent.height
                 radius: height / 2
-                color: stat.alert ? root.accentColor : root.primaryColor
+                color: stat.fillColor
             }
         }
     }
